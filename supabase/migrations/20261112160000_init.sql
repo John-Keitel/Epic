@@ -552,7 +552,7 @@ create policy "audit_insert" on public.audit_events
 ------------------------------------------------------------------------------
 insert into public.spaces (id, slug, name, description, icon, sort_order) values
   ('11111111-1111-4111-8111-111111111111', 'front-porch', 'The Front Porch',
-   'Introduce yourself, share a photo, or tell us how your week is going. Linus and everybody else starts here.',
+   'Introduce yourself, share a photo, or tell us how your week is going. Everybody starts here.',
    'chair', 1),
   ('22222222-2222-4222-8222-222222222222', 'campfire', 'The Campfire',
    'Stories, memories, and professional experiences shared with sensitivity. What made you proud, what changed you.',

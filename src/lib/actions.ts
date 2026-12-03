@@ -137,6 +137,34 @@ export async function toggleReaction(formData: FormData) {
   revalidatePath(path);
 }
 
+export async function toggleSpaceMembership(formData: FormData) {
+  const { supabase, user } = await requireActingMember();
+  const spaceId = String(formData.get("space_id") ?? "");
+  const spaceSlug = String(formData.get("space_slug") ?? "");
+  const joined = String(formData.get("joined") ?? "") === "true";
+
+  if (!spaceId) return;
+
+  if (joined) {
+    await supabase
+      .from("space_members")
+      .delete()
+      .eq("space_id", spaceId)
+      .eq("user_id", user.id);
+  } else {
+    await supabase.from("space_members").upsert(
+      { space_id: spaceId, user_id: user.id },
+      { onConflict: "space_id,user_id", ignoreDuplicates: true },
+    );
+  }
+
+  revalidatePath("/spaces");
+  revalidatePath("/home");
+  if (spaceSlug) {
+    revalidatePath(`/spaces/${spaceSlug}`, "layout");
+  }
+}
+
 export async function reportContent(
   _prev: ActionResult,
   formData: FormData,

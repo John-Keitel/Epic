@@ -17,6 +17,7 @@ and are intentionally git-ignored; the app uses the optimized copies in
 - Onboarding + editable profile with per-field visibility
 - Launch spaces: Front Porch, Campfire, Break Room, Ask EPIC, I've Been There
 - Posts, replies, reactions (heart / torch / clap), chronological feeds
+- Space page groups: feed, about/house rules, members, join/leave, new/top sort
 - Home feed and space feeds with pagination
 - Member directory and privacy-aware member profiles
 - Notifications for replies and moderation notes

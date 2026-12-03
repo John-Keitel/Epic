@@ -18,7 +18,7 @@ export function AppShell({
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Logo href="/home" />
+          <Logo href="/" />
           <div className="flex items-center gap-3">
             <span className="hidden text-sm font-bold text-ink-soft sm:block">
               You belong here.

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { PostCard } from "@/components/post-card";
 import { PostComposer } from "@/components/post-composer";
-import { SpaceIcon } from "@/components/space-icon";
 import { requireViewer } from "@/lib/auth";
 import { getCommentCounts, getReactionSummaries } from "@/lib/queries";
-import type { Post, Space } from "@/lib/types";
+import { getSpaceBySlug } from "@/lib/spaces";
+import type { Post } from "@/lib/types";
+
+const PAGE_SIZE = 15;
+const TOP_LIMIT = 60;
 
 const POST_SELECT = `
   id, space_id, author_id, title, body, is_removed, created_at, updated_at,
@@ -16,59 +19,68 @@ const POST_SELECT = `
 
 export default async function SpacePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string; page?: string }>;
 }) {
   const { slug } = await params;
+  const query = await searchParams;
+  const sort = query.sort === "top" ? "top" : "new";
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   const { supabase, user, profile } = await requireViewer();
   if (!user || !profile) return null;
 
-  const { data: spaceRaw } = await supabase
-    .from("spaces")
-    .select("id, slug, name, description, icon, sort_order, is_active")
-    .eq("slug", slug)
-    .maybeSingle();
+  const space = await getSpaceBySlug(supabase, slug);
+  if (!space) notFound();
 
-  if (!spaceRaw) notFound();
-  const space = spaceRaw as Space;
+  let posts: Post[] = [];
+  let total = 0;
 
-  const { data: postsRaw } = await supabase
-    .from("posts")
-    .select(POST_SELECT)
-    .eq("space_id", space.id)
-    .eq("is_removed", false)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  if (sort === "top") {
+    const { data } = await supabase
+      .from("posts")
+      .select(POST_SELECT)
+      .eq("space_id", space.id)
+      .eq("is_removed", false)
+      .order("created_at", { ascending: false })
+      .limit(TOP_LIMIT);
 
-  const posts = (postsRaw ?? []) as unknown as Post[];
+    posts = (data ?? []) as unknown as Post[];
+    total = posts.length;
+  } else {
+    const { data, count } = await supabase
+      .from("posts")
+      .select(POST_SELECT, { count: "exact" })
+      .eq("space_id", space.id)
+      .eq("is_removed", false)
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    posts = (data ?? []) as unknown as Post[];
+    total = count ?? 0;
+  }
+
   const postIds = posts.map((post) => post.id);
   const [reactions, commentCounts] = await Promise.all([
     getReactionSummaries(supabase, postIds, user.id),
     getCommentCounts(supabase, postIds),
   ]);
 
+  if (sort === "top") {
+    const score = (postId: string) =>
+      (reactions.get(postId) ?? []).reduce((sum, item) => sum + item.count, 0);
+    posts = [...posts].sort((a, b) => score(b.id) - score(a.id));
+  }
+
+  const hasOlder = sort === "new" && total > to + 1;
+  const basePath = `/spaces/${space.slug}`;
+
   return (
-    <div className="space-y-5">
-      <Link
-        href="/spaces"
-        className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-coral"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        All spaces
-      </Link>
-
-      <header className="card flex items-start gap-4 p-5">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal/10 text-teal ring-4 ring-teal/10">
-          <SpaceIcon icon={space.icon} className="h-7 w-7" />
-        </span>
-        <div>
-          <h1 className="font-display text-3xl font-extrabold text-ink">
-            {space.name}
-          </h1>
-          <p className="mt-1 max-w-2xl text-ink-soft">{space.description}</p>
-        </div>
-      </header>
-
+    <div className="space-y-4" id="feed">
       {profile.status === "active" ? (
         <PostComposer
           spaceId={space.id}
@@ -81,9 +93,40 @@ export default async function SpacePage({
         </div>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-bold text-ink">
+          Conversation
+        </h2>
+        <div className="flex gap-1 rounded-xl border border-line bg-white/70 p-1">
+          <Link
+            href={basePath}
+            aria-current={sort === "new" ? "page" : undefined}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+              sort === "new"
+                ? "bg-ink text-cream"
+                : "text-ink-soft hover:bg-cream-deep"
+            }`}
+          >
+            New
+          </Link>
+          <Link
+            href={`${basePath}?sort=top`}
+            aria-current={sort === "top" ? "page" : undefined}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+              sort === "top"
+                ? "bg-ink text-cream"
+                : "text-ink-soft hover:bg-cream-deep"
+            }`}
+          >
+            Top
+          </Link>
+        </div>
+      </div>
+
       {posts.length === 0 ? (
         <div className="card p-8 text-center">
-          <h2 className="font-display text-2xl font-bold text-ink">
+          <Sparkles className="mx-auto h-8 w-8 text-sun" aria-hidden />
+          <h2 className="mt-2 font-display text-2xl font-bold text-ink">
             Start the conversation
           </h2>
           <p className="mt-1 text-ink-soft">
@@ -99,11 +142,46 @@ export default async function SpacePage({
               post={post}
               reactions={reactions.get(post.id) ?? []}
               commentCount={commentCounts.get(post.id) ?? 0}
-              path={`/spaces/${space.slug}`}
+              path={basePath}
               viewerId={user.id}
             />
           ))}
         </div>
+      )}
+
+      {sort === "new" ? (
+        <nav
+          className="flex items-center justify-between gap-3"
+          aria-label="Space feed pages"
+        >
+          {page > 1 ? (
+            <Link
+              href={`${basePath}?page=${page - 1}`}
+              className="btn btn-secondary btn-sm"
+            >
+              Newer
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-xs font-bold uppercase tracking-wide text-ink-soft/70">
+            Page {page}
+          </span>
+          {hasOlder ? (
+            <Link
+              href={`${basePath}?page=${page + 1}`}
+              className="btn btn-secondary btn-sm"
+            >
+              Older
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : (
+        <p className="text-center text-xs font-bold uppercase tracking-wide text-ink-soft/70">
+          Top posts from recent activity
+        </p>
       )}
     </div>
   );

@@ -84,18 +84,18 @@ export default async function HomePage({
         ))}
       </div>
 
-      {frontPorch && profile.status === "active" ? (
+      {profile.status !== "active" ? (
+        <div className="card p-4 text-sm font-semibold text-ink-soft">
+          Your membership is not active yet, so posting is paused. You can still
+          read the community.
+        </div>
+      ) : frontPorch ? (
         <PostComposer
           spaceId={frontPorch.id}
           spaceSlug={frontPorch.slug}
           spaceName={frontPorch.name}
         />
-      ) : (
-        <div className="card p-4 text-sm font-semibold text-ink-soft">
-          Your membership is not active yet, so posting is paused. You can still
-          read the community.
-        </div>
-      )}
+      ) : null}
 
       {posts.length === 0 ? (
         <div className="card p-8 text-center">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Armchair,
+  ArrowRight,
   CalendarDays,
   Coffee,
   HeartHandshake,
@@ -13,10 +14,12 @@ import { Avatar } from "@/components/avatar";
 import { Confetti } from "@/components/confetti";
 import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
+import { getViewer } from "@/lib/auth";
 
 const SPACES = [
   {
     icon: Armchair,
+    slug: "front-porch",
     name: "The Front Porch",
     description:
       "Introduce yourself, share a photo, or tell us how your week is going.",
@@ -29,6 +32,7 @@ const SPACES = [
   },
   {
     icon: HeartHandshake,
+    slug: "ive-been-there",
     name: "I've Been There",
     description:
       "Ask for advice from someone who truly understands.",
@@ -41,6 +45,7 @@ const SPACES = [
   },
   {
     icon: Coffee,
+    slug: "break-room",
     name: "The Break Room",
     description: "Pets, playlists, hobbies, humor, and life outside funeral service.",
     members: ["Leah M.", "Dee W.", "Rob H.", "Nia F."],
@@ -51,7 +56,9 @@ const SPACES = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const { user } = await getViewer();
+
   return (
     <>
       <SiteHeader />
@@ -88,11 +95,17 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/join" className="btn btn-primary text-base">
-                  Come Sit With Us
+                <Link
+                  href={user ? "/home" : "/join"}
+                  className="btn btn-primary text-base"
+                >
+                  {user ? "Open the community" : "Come Sit With Us"}
                 </Link>
-                <Link href="/login" className="btn btn-secondary text-base">
-                  See What&apos;s Happening
+                <Link
+                  href={user ? "/spaces" : "/login"}
+                  className="btn btn-secondary text-base"
+                >
+                  {user ? "Browse spaces" : "See What's Happening"}
                 </Link>
               </div>
 
@@ -124,7 +137,7 @@ export default function LandingPage() {
                 A few of the rooms waiting for you inside.
               </p>
             </div>
-            <Link href="/join" className="btn btn-secondary btn-sm">
+            <Link href="/spaces" className="btn btn-secondary btn-sm">
               Browse all spaces
             </Link>
           </div>
@@ -133,7 +146,11 @@ export default function LandingPage() {
             {SPACES.map((space) => {
               const Icon = space.icon;
               return (
-                <div key={space.name} className="card flex flex-col p-4">
+                <Link
+                  key={space.name}
+                  href={`/spaces/${space.slug}`}
+                  className="card group flex flex-col p-4 transition hover:border-teal/60 hover:shadow-md"
+                >
                   <div className="flex items-start gap-3">
                     <span
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white ${space.color}`}
@@ -141,7 +158,7 @@ export default function LandingPage() {
                       <Icon className="h-6 w-6" aria-hidden />
                     </span>
                     <div>
-                      <h3 className="font-display text-xl font-bold text-ink">
+                      <h3 className="font-display text-xl font-bold text-ink group-hover:text-coral">
                         {space.name}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
@@ -178,7 +195,12 @@ export default function LandingPage() {
                       <span aria-label="Claps">✦ {space.reactions[2]}</span>
                     </div>
                   </div>
-                </div>
+
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-coral">
+                    Visit {space.name}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                </Link>
               );
             })}
           </div>
@@ -254,9 +276,15 @@ export default function LandingPage() {
             <Link href="/help" className="hover:text-coral">
               Help
             </Link>
-            <Link href="/login" className="hover:text-coral">
-              Sign in
-            </Link>
+            {user ? (
+              <Link href="/home" className="hover:text-coral">
+                Community
+              </Link>
+            ) : (
+              <Link href="/login" className="hover:text-coral">
+                Sign in
+              </Link>
+            )}
           </nav>
         </div>
       </footer>
