@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { COMMUNITY_ROLES } from "@/lib/constants";
 import { slugifyHandle } from "@/lib/format";
+import { siteUrl } from "@/lib/site";
 
 export function JoinForm() {
   const router = useRouter();
@@ -44,10 +45,7 @@ export function JoinForm() {
       email,
       password,
       options: {
-        emailRedirectTo:
-          typeof window !== "undefined"
-            ? `${window.location.origin}/auth/callback`
-            : undefined,
+        emailRedirectTo: siteUrl("/auth/callback"),
         data: {
           handle,
           display_name: displayName,

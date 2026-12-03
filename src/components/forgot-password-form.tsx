@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { siteUrl } from "@/lib/site";
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
@@ -19,7 +20,7 @@ export function ForgotPasswordForm() {
     const { error: authError } = await supabase.auth.resetPasswordForEmail(
       email,
       {
-        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
+        redirectTo: siteUrl("/auth/callback?next=/auth/reset"),
       },
     );
     setPending(false);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { siteUrl } from "@/lib/site";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -61,6 +62,7 @@ export function LoginForm({ next }: { next?: string }) {
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
       email,
+      options: { emailRedirectTo: siteUrl("/auth/callback") },
     });
     setResending(false);
 
