@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { emailSendErrorMessage } from "@/lib/auth-errors";
 import { siteUrl } from "@/lib/site";
 
 export function LoginForm({ next }: { next?: string }) {
@@ -14,6 +15,16 @@ export function LoginForm({ next }: { next?: string }) {
   const [email, setEmail] = useState("");
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(
+      () => setResendCooldown((value) => value - 1),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,25 +65,32 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   async function resendConfirmation() {
-    if (!email) return;
+    if (!email || resendCooldown > 0) return;
     setError(null);
     setNotice(null);
     setResending(true);
-    const supabase = createClient();
-    const { error: resendError } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: siteUrl("/auth/callback") },
-    });
-    setResending(false);
 
-    if (resendError) {
-      setError(resendError.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: siteUrl("/auth/callback") },
+      });
+
+      if (resendError) {
+        setError(emailSendErrorMessage(resendError.message));
+        return;
+      }
+
+      setNeedsConfirm(false);
+      setResendCooldown(60);
+      setNotice("Confirmation link sent. Check your inbox and spam folder.");
+    } catch {
+      setError("We couldn't send that email. Check your connection and try again.");
+    } finally {
+      setResending(false);
     }
-
-    setNeedsConfirm(false);
-    setNotice("Confirmation link sent. Check your inbox and spam folder.");
   }
 
   return (
@@ -125,10 +143,14 @@ export function LoginForm({ next }: { next?: string }) {
         <button
           type="button"
           onClick={resendConfirmation}
-          disabled={resending}
+          disabled={resending || resendCooldown > 0}
           className="btn btn-secondary btn-sm w-full"
         >
-          {resending ? "Sending…" : "Resend confirmation email"}
+          {resending
+            ? "Sending…"
+            : resendCooldown > 0
+              ? `Resend in ${resendCooldown}s`
+              : "Resend confirmation email"}
         </button>
       ) : null}
 
