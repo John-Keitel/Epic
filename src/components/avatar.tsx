@@ -19,7 +19,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`inline-flex items-center justify-center rounded-full font-display font-bold text-white ring-2 ring-white/70 ${avatarColor(
+      className={`inline-flex aspect-square shrink-0 items-center justify-center rounded-full font-display font-bold text-white ring-2 ring-white/70 ${avatarColor(
         name,
       )} ${SIZES[size]} ${className}`}
     >
