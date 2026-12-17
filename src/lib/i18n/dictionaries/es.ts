@@ -557,7 +557,7 @@ const es: Dictionary = {
   gatherings: {
     title: "Encuentros",
     subtitle:
-      "Reúnanse, en línea o en persona. Programa un próximo evento y aparecerá en la página de inicio.",
+      "Reúnanse, en línea o en persona. Programa un próximo evento para compartirlo con el público.",
     formTitle: "Programar un encuentro",
     titleLabel: "Título del evento",
     titlePlaceholder: "Café virtual, encuentro de alegría del viernes…",

@@ -542,7 +542,7 @@ const en = {
   gatherings: {
     title: "Gatherings",
     subtitle:
-      "Come together, online or in person. Schedule an upcoming event and it will show on the landing page.",
+      "Come together, online or in person. Schedule an upcoming event to be shared with the public.",
     formTitle: "Schedule a gathering",
     titleLabel: "Event title",
     titlePlaceholder: "Virtual Coffee, Friday Joy Check-In…",

@@ -525,7 +525,7 @@ const zhCN: Dictionary = {
   },
   gatherings: {
     title: "聚会",
-    subtitle: "线上线下，相聚一起。安排一场活动，它会显示在首页上。",
+    subtitle: "线上线下，相聚一起。安排一场活动，与公众分享。",
     formTitle: "安排聚会",
     titleLabel: "活动标题",
     titlePlaceholder: "线上咖啡、周五喜悦打卡…",

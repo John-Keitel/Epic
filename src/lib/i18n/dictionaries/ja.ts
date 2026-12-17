@@ -555,7 +555,7 @@ const ja: Dictionary = {
   gatherings: {
     title: "集まり",
     subtitle:
-      "オンラインでも対面でも集まりましょう。予定を登録するとランディングページに表示されます。",
+      "オンラインでも対面でも集まりましょう。予定を登録して、一般にも共有しましょう。",
     formTitle: "集まりを予定する",
     titleLabel: "イベント名",
     titlePlaceholder: "バーチャルコーヒー、金曜の喜びチェックイン…",

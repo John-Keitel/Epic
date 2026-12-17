@@ -554,7 +554,7 @@ const ptBR: Dictionary = {
   gatherings: {
     title: "Encontros",
     subtitle:
-      "Reúna-se, on-line ou pessoalmente. Agende um próximo evento e ele aparecerá na página inicial.",
+      "Reúna-se, on-line ou pessoalmente. Agende um próximo evento para compartilhá-lo com o público.",
     formTitle: "Agendar um encontro",
     titleLabel: "Título do evento",
     titlePlaceholder: "Café virtual, check-in de alegria de sexta-feira…",

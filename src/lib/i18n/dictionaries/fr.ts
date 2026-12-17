@@ -560,7 +560,7 @@ const fr: Dictionary = {
   gatherings: {
     title: "Rencontres",
     subtitle:
-      "Retrouvons-nous, en ligne ou en personne. Planifie un événement à venir et il apparaîtra sur la page d'accueil.",
+      "Retrouvons-nous, en ligne ou en personne. Planifie un événement à venir pour le partager avec le public.",
     formTitle: "Planifier une rencontre",
     titleLabel: "Titre de l'événement",
     titlePlaceholder: "Café virtuel, point joie du vendredi…",
