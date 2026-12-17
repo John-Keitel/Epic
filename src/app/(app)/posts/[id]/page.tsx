@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { CommentForm } from "@/components/comment-form";
+import { DeletePostButton } from "@/components/delete-post-button";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
@@ -102,6 +103,9 @@ export default async function PostPage({
             summary={reactions.get(post.id) ?? []}
           />
           <div className="ml-auto flex items-center gap-4">
+            {post.author_id === user.id ? (
+              <DeletePostButton postId={post.id} redirectTo={path} />
+            ) : null}
             {author && author.id !== user.id ? (
               <form action={blockMember}>
                 <input type="hidden" name="blocked_id" value={author.id} />

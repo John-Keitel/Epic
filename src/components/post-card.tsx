@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { DeletePostButton } from "@/components/delete-post-button";
 import { ReactionBar, type ReactionSummary } from "@/components/reaction-bar";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
@@ -71,6 +72,9 @@ export function PostCard({
         </Link>
 
         <div className="ml-auto flex items-center gap-3">
+          {post.author_id === viewerId ? (
+            <DeletePostButton postId={post.id} redirectTo={path} />
+          ) : null}
           {author && author.id !== viewerId ? (
             <form action={blockMember}>
               <input type="hidden" name="blocked_id" value={author.id} />

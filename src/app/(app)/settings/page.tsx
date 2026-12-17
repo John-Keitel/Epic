@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
+import { DeleteAccountButton } from "@/components/delete-account-button";
 import { ProfileForm } from "@/components/profile-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { unblockMember } from "@/lib/actions";
@@ -78,14 +79,25 @@ export default async function SettingsPage() {
           Signed in as <span className="font-bold text-ink">{user.email}</span>
         </p>
         <p className="mt-1 text-xs text-ink-soft/80">
-          To download your data, deactivate, or request deletion, use the contact
-          route on the{" "}
+          To download your data, use the contact route on the{" "}
           <Link href="/help" className="underline">
             Help page
           </Link>
           . We keep sensitive personal information to a minimum.
         </p>
-        <div className="mt-3">
+        <div className="mt-4 border-t border-line/70 pt-4">
+          <h3 className="font-display text-base font-bold text-coral-dark">
+            Delete account
+          </h3>
+          <p className="mt-1 text-sm text-ink-soft">
+            Permanently removes your profile, posts, replies, reactions, and
+            notifications. This cannot be undone.
+          </p>
+          <div className="mt-3">
+            <DeleteAccountButton email={user.email ?? "this account"} />
+          </div>
+        </div>
+        <div className="mt-4 border-t border-line/70 pt-4">
           <SignOutButton />
         </div>
       </section>

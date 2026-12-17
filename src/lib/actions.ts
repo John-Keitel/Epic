@@ -10,7 +10,7 @@ export type ActionResult = { error?: string; success?: string } | null;
 
 const REACTION_KINDS: ReactionKind[] = ["heart", "torch", "clap"];
 
-async function requireActingMember() {
+async function requireMember() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -24,11 +24,16 @@ async function requireActingMember() {
     .maybeSingle();
 
   if (!profile) throw new Error("Your member profile is not ready yet.");
-  if ((profile as Profile).status !== "active") {
-    throw new Error("Your membership is not active. Contact a moderator.");
-  }
 
   return { supabase, user, profile: profile as Profile };
+}
+
+async function requireActingMember() {
+  const session = await requireMember();
+  if (session.profile.status !== "active") {
+    throw new Error("Your membership is not active. Contact a moderator.");
+  }
+  return session;
 }
 
 function message(error: unknown) {
@@ -76,6 +81,61 @@ export async function createPost(
   revalidatePath("/spaces");
   if (spaceSlug) revalidatePath(`/spaces/${spaceSlug}`);
   redirect(`/posts/${postId}`);
+}
+
+export async function deletePost(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  let redirectTo = "/home";
+
+  try {
+    const { supabase, user } = await requireMember();
+    const postId = String(formData.get("post_id") ?? "");
+    const requestedRedirect = String(formData.get("redirect_to") ?? "/home");
+
+    redirectTo =
+      requestedRedirect.startsWith("/") && !requestedRedirect.startsWith("//")
+        ? requestedRedirect
+        : "/home";
+
+    if (!postId) return { error: "That post could not be found." };
+
+    const { data: post } = await supabase
+      .from("posts")
+      .select("id, space:spaces(slug)")
+      .eq("id", postId)
+      .eq("author_id", user.id)
+      .maybeSingle();
+
+    if (!post) return { error: "That post could not be found." };
+
+    const { error } = await supabase
+      .from("posts")
+      .delete()
+      .eq("id", postId)
+      .eq("author_id", user.id);
+
+    if (error) {
+      return { error: "We could not delete that post. Please try again." };
+    }
+
+    const space = (post as unknown as { space?: { slug?: string } | null }).space;
+    if (redirectTo.startsWith("/posts/")) {
+      redirectTo = space?.slug ? `/spaces/${space.slug}` : "/home";
+    }
+
+    revalidatePath("/home");
+    revalidatePath("/spaces");
+    revalidatePath("/members");
+    revalidatePath("/notifications");
+    if (space?.slug) revalidatePath(`/spaces/${space.slug}`, "layout");
+    revalidatePath(redirectTo);
+  } catch (error) {
+    return { error: message(error) };
+  }
+
+  redirect(redirectTo);
 }
 
 export async function addComment(
@@ -288,6 +348,30 @@ export async function updateProfile(
   } catch (error) {
     return { error: message(error) };
   }
+}
+
+export async function deleteAccount(): Promise<ActionResult> {
+  const supabase = await createClient();
+
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return { error: "Please sign in to continue." };
+
+    const { error } = await supabase.rpc("delete_own_account");
+
+    if (error) {
+      return { error: "We could not delete your account. Please try again." };
+    }
+  } catch (error) {
+    return { error: message(error) };
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 export async function markNotificationsRead() {
