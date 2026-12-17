@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
 import { createClient } from "@/lib/supabase/client";
 import { emailSendErrorMessage } from "@/lib/auth-errors";
+import { fill } from "@/lib/i18n/format";
 import { siteUrl } from "@/lib/site";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
+  const { dict } = useI18n();
+  const t = dict.auth.login;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -47,13 +51,11 @@ export function LoginForm({ next }: { next?: string }) {
       const message = authError.message.toLowerCase();
       if (message.includes("not confirmed")) {
         setNeedsConfirm(true);
-        setError(
-          "Your email isn’t confirmed yet. Check your inbox for the link, or send a new one below.",
-        );
+        setError(t.errors.notConfirmed);
       } else if (message.includes("invalid login")) {
-        setError("That email and password didn’t match. Please try again.");
+        setError(t.errors.invalid);
       } else if (message.includes("rate limit") || message.includes("too many")) {
-        setError("Too many attempts. Wait a moment, then try again.");
+        setError(t.errors.tooMany);
       } else {
         setError(authError.message);
       }
@@ -79,15 +81,15 @@ export function LoginForm({ next }: { next?: string }) {
       });
 
       if (resendError) {
-        setError(emailSendErrorMessage(resendError.message));
+        setError(emailSendErrorMessage(resendError.message, dict.authErrors));
         return;
       }
 
       setNeedsConfirm(false);
       setResendCooldown(60);
-      setNotice("Confirmation link sent. Check your inbox and spam folder.");
+      setNotice(t.errors.resendSent);
     } catch {
-      setError("We couldn't send that email. Check your connection and try again.");
+      setError(t.errors.sendFailed);
     } finally {
       setResending(false);
     }
@@ -97,7 +99,7 @@ export function LoginForm({ next }: { next?: string }) {
     <form onSubmit={handleSubmit} className="card space-y-4 p-5 sm:p-6">
       <div>
         <label htmlFor="email" className="field-label">
-          Email
+          {t.email}
         </label>
         <input
           id="email"
@@ -111,10 +113,10 @@ export function LoginForm({ next }: { next?: string }) {
       <div>
         <div className="flex items-center justify-between">
           <label htmlFor="password" className="field-label">
-            Password
+            {t.password}
           </label>
           <Link href="/forgot-password" className="mb-1 text-xs font-bold text-ink-soft underline">
-            Forgot?
+            {t.forgot}
           </Link>
         </div>
         <input
@@ -147,21 +149,21 @@ export function LoginForm({ next }: { next?: string }) {
           className="btn btn-secondary btn-sm w-full"
         >
           {resending
-            ? "Sending…"
+            ? t.resend.sending
             : resendCooldown > 0
-              ? `Resend in ${resendCooldown}s`
-              : "Resend confirmation email"}
+              ? fill(t.resend.cooldown, { seconds: resendCooldown })
+              : t.resend.label}
         </button>
       ) : null}
 
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? t.submitting : t.submit}
       </button>
 
       <p className="text-center text-sm text-ink-soft">
-        New to EPIC?{" "}
+        {t.newTo}{" "}
         <Link href="/join" className="font-bold underline">
-          Come sit with us
+          {t.comeSit}
         </Link>
       </p>
     </form>

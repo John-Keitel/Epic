@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
 import { createClient } from "@/lib/supabase/client";
 import { COMMUNITY_ROLES } from "@/lib/constants";
 import { slugifyHandle } from "@/lib/format";
+import { fill } from "@/lib/i18n/format";
 import { emailSendErrorMessage, signUpErrorMessage } from "@/lib/auth-errors";
 import { siteUrl } from "@/lib/site";
 
 export function JoinForm() {
   const router = useRouter();
+  const { dict } = useI18n();
+  const t = dict.auth.join;
+  const f = t.form;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -39,15 +44,15 @@ export function JoinForm() {
     const region = String(form.get("region") ?? "").trim();
 
     if (displayName.length < 1) {
-      setError("Tell us the name you'd like to go by.");
+      setError(f.errors.displayName);
       return;
     }
     if (handle.length < 3) {
-      setError("Your handle needs at least 3 letters or numbers.");
+      setError(f.errors.handle);
       return;
     }
     if (password.length < 8) {
-      setError("Choose a password with at least 8 characters.");
+      setError(f.errors.password);
       return;
     }
 
@@ -69,7 +74,7 @@ export function JoinForm() {
       });
 
       if (authError) {
-        setError(signUpErrorMessage(authError.message));
+        setError(signUpErrorMessage(authError.message, dict.authErrors));
         return;
       }
 
@@ -80,9 +85,7 @@ export function JoinForm() {
       }
 
       if (data.user?.identities?.length === 0) {
-        setError(
-          "That email already has an EPIC account. Try signing in, or reset your password if you don't remember it.",
-        );
+        setError(f.errors.existing);
         return;
       }
 
@@ -90,7 +93,7 @@ export function JoinForm() {
       setCooldown(60);
       setSent(true);
     } catch {
-      setError("We couldn't reach the signup service. Check your connection and try again.");
+      setError(f.errors.network);
     } finally {
       setPending(false);
     }
@@ -111,34 +114,32 @@ export function JoinForm() {
       });
 
       if (resendError) {
-        setResendError(emailSendErrorMessage(resendError.message));
+        setResendError(emailSendErrorMessage(resendError.message, dict.authErrors));
         return;
       }
 
-      setResendNotice("Confirmation link sent again. Check your inbox and spam folder.");
+      setResendNotice(f.errors.resendSent);
       setCooldown(60);
     } catch {
-      setResendError("We couldn't send that email. Check your connection and try again.");
+      setResendError(f.errors.resendFailed);
     } finally {
       setResending(false);
     }
   }
 
   if (sent) {
+    const [beforeEmail, afterEmail] = f.sent.body.split("{email}");
     return (
       <div className="card p-6 text-center">
         <h2 className="font-display text-2xl font-bold text-ink">
-          Check your email
+          {f.sent.title}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          We sent a confirmation link to{" "}
-          <span className="font-semibold text-ink">{sentEmail}</span>. Open it to
-          finish joining EPIC, then you&apos;ll be able to introduce yourself on
-          the Front Porch.
+          {beforeEmail}
+          <span className="font-semibold text-ink">{sentEmail}</span>
+          {afterEmail}
         </p>
-        <p className="mt-2 text-xs text-ink-soft">
-          Don&apos;t see it? Check your spam folder, or wait a moment and resend.
-        </p>
+        <p className="mt-2 text-xs text-ink-soft">{f.sent.hint}</p>
 
         {resendError ? (
           <p role="alert" className="mt-4 rounded-lg bg-coral/10 px-3 py-2 text-sm font-semibold text-coral-dark">
@@ -160,13 +161,13 @@ export function JoinForm() {
             className="btn btn-secondary"
           >
             {resending
-              ? "Sending…"
+              ? f.sent.sending
               : cooldown > 0
-                ? `Resend in ${cooldown}s`
-                : "Resend confirmation email"}
+                ? fill(f.sent.cooldown, { seconds: cooldown })
+                : f.sent.resend}
           </button>
           <Link href="/login" className="btn btn-secondary">
-            Back to sign in
+            {f.sent.back}
           </Link>
         </div>
       </div>
@@ -178,7 +179,7 @@ export function JoinForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="display_name" className="field-label">
-            Name you go by
+            {f.displayName}
           </label>
           <input
             id="display_name"
@@ -192,7 +193,7 @@ export function JoinForm() {
         </div>
         <div>
           <label htmlFor="handle" className="field-label">
-            Handle
+            {f.handle}
           </label>
           <div className="flex items-center rounded-[0.85rem] border-[1.5px] border-line bg-white pl-3 focus-within:border-teal focus-within:ring-[3px] focus-within:ring-teal/20">
             <span className="text-ink-soft">@</span>
@@ -203,7 +204,7 @@ export function JoinForm() {
               minLength={3}
               maxLength={30}
               pattern="[A-Za-z0-9_]{3,30}"
-              title="3–30 letters, numbers, or underscores"
+              title={f.handleTitle}
               className="w-full rounded-r-[0.85rem] bg-transparent px-2 py-2.5 outline-none"
               placeholder="jasmine_r"
             />
@@ -214,34 +215,34 @@ export function JoinForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="role_title" className="field-label">
-            What do you do? <span className="font-normal normal-case">(optional)</span>
+            {f.role} <span className="font-normal normal-case">{f.optional}</span>
           </label>
           <select id="role_title" name="role_title" className="field" defaultValue="">
-            <option value="">Prefer not to say</option>
+            <option value="">{f.preferNot}</option>
             {COMMUNITY_ROLES.map((role) => (
               <option key={role} value={role}>
-                {role}
+                {dict.roles[role]}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label htmlFor="region" className="field-label">
-            Region <span className="font-normal normal-case">(optional)</span>
+            {f.region} <span className="font-normal normal-case">{f.optional}</span>
           </label>
           <input
             id="region"
             name="region"
             maxLength={80}
             className="field"
-            placeholder="Ohio, or just “Midwest”"
+            placeholder={f.regionPlaceholder}
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="email" className="field-label">
-          Email
+          {f.email}
         </label>
         <input
           id="email"
@@ -250,13 +251,13 @@ export function JoinForm() {
           required
           autoComplete="email"
           className="field"
-          placeholder="you@example.com"
+          placeholder={f.emailPlaceholder}
         />
       </div>
 
       <div>
         <label htmlFor="password" className="field-label">
-          Password
+          {f.password}
         </label>
         <input
           id="password"
@@ -266,19 +267,18 @@ export function JoinForm() {
           minLength={8}
           autoComplete="new-password"
           className="field"
-          placeholder="At least 8 characters"
+          placeholder={f.passwordPlaceholder}
         />
       </div>
 
       <label className="flex items-start gap-3 text-sm font-semibold text-ink-soft">
         <input type="checkbox" name="agree" required className="mt-1 h-4 w-4 accent-[#ef5a4d]" />
         <span>
-          I agree to the{" "}
+          {f.agreeBefore}
           <Link href="/guidelines" className="underline">
-            community guidelines
-          </Link>{" "}
-          and privacy approach. I understand EPIC is free, non-commercial, and
-          non-political.
+            {f.guidelines}
+          </Link>
+          {f.agreeAfter}
         </span>
       </label>
 
@@ -289,13 +289,13 @@ export function JoinForm() {
       ) : null}
 
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
-        {pending ? "Opening the door…" : "Join EPIC"}
+        {pending ? f.submitting : f.submit}
       </button>
 
       <p className="text-center text-sm text-ink-soft">
-        Already a member?{" "}
+        {t.alreadyMember}{" "}
         <Link href="/login" className="font-bold underline">
-          Sign in
+          {t.signIn}
         </Link>
       </p>
     </form>

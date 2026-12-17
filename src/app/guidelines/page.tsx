@@ -1,150 +1,109 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { getDictionary } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Community guidelines",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary();
+  return { title: dict.guidelines.metaTitle };
+}
 
-export default function GuidelinesPage() {
+export default async function GuidelinesPage() {
+  const dict = await getDictionary();
+  const t = dict.guidelines;
+
   return (
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
         <header className="mb-8">
           <p className="text-xs font-extrabold uppercase tracking-widest text-teal">
-            About EPIC
+            {t.eyebrow}
           </p>
           <h1 className="mt-1 font-display text-4xl font-extrabold text-ink">
-            Community guidelines
+            {t.title}
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">
-            EPIC is a clubhouse for people who work in funeral service. It is
-            free, independent, non-commercial, and non-political. These
-            guidelines protect the trust that makes it worth showing up.
+            {t.intro}
           </p>
         </header>
 
         <div className="space-y-6">
           <section className="card p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              People and relationships first
+              {t.people.title}
             </h2>
             <ul className="mt-3 space-y-2 text-ink-soft">
-              <li>Treat every member with respect, regardless of title or role.</li>
-              <li>
-                No sales pitches, vendor advertising, solicitation, or
-                pay-to-play visibility.
-              </li>
-              <li>
-                No political campaigns, partisan debates, or lobbying. EPIC is
-                not the place for that work.
-              </li>
-              <li>
-                Disagree with ideas, not people. Harassment, threats, and
-                personal attacks are not welcome.
-              </li>
+              {t.people.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
           </section>
 
           <section className="card p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              Protect families and confidential information
+              {t.families.title}
             </h2>
             <ul className="mt-3 space-y-2 text-ink-soft">
-              <li>
-                Do not share names, photos, case details, or identifying stories
-                about deceased persons or families without appropriate authority
-                and consent.
-              </li>
-              <li>
-                Do not post confidential business information or anything that
-                could identify a family you serve.
-              </li>
-              <li>
-                Ask: would the family recognize themselves here? If so, don&apos;t
-                post it. Share the lesson, not the case.
-              </li>
+              {t.families.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
           </section>
 
           <section className="card p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              Useful conversations
+              {t.conversations.title}
             </h2>
             <ul className="mt-3 space-y-2 text-ink-soft">
-              <li>Ask real questions. Share what actually helped.</li>
-              <li>
-                No spam, misleading claims, or unsafe advice presented as
-                professional, legal, clinical, or regulatory guidance.
-              </li>
-              <li>
-                If a conversation turns urgent or unsafe, report it. Moderators
-                can act quickly.
-              </li>
+              {t.conversations.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
           </section>
 
           <section className="card p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              Privacy and safety
+              {t.privacy.title}
             </h2>
             <ul className="mt-3 space-y-2 text-ink-soft">
+              {t.privacy.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
               <li>
-                Member content is private to signed-in members and is not indexed
-                by public search engines.
-              </li>
-              <li>
-                You choose which profile fields other members can see. Hidden
-                fields are never exposed.
-              </li>
-              <li>
-                Report a post, reply, or member using the Report control. Block
-                anyone you do not want to interact with.
-              </li>
-              <li>
-                For threats, harassment, doxxing, or urgent privacy concerns, use
-                the contact route on the{" "}
+                {t.privacy.helpBefore}
                 <Link href="/help" className="underline">
-                  Help page
+                  {t.privacy.helpLink}
                 </Link>
-                .
+                {t.privacy.helpAfter}
               </li>
             </ul>
           </section>
 
           <section className="card p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              How moderation works
+              {t.moderation.title}
             </h2>
-            <p className="mt-2 leading-relaxed text-ink-soft">
-              Reports go to a moderation queue. A moderator reviews the content
-              in context and may hide or remove it, warn or restrict an account,
-              or take no action. Actions are recorded with a reason. Moderation
-              exists to protect a welcoming, confidential community, not to
-              police personality.
-            </p>
-            <p className="mt-2 leading-relaxed text-ink-soft">
-              Access levels are enforced on the server: guest, pending member,
-              active member, moderator, and administrator. A member is never
-              treated as less important because of a job title.
-            </p>
+            {t.moderation.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-2 leading-relaxed text-ink-soft">
+                {paragraph}
+              </p>
+            ))}
           </section>
 
           <section className="card border-coral/40 bg-coral/[0.04] p-5">
             <h2 className="font-display text-2xl font-bold text-ink">
-              The short version
+              {t.shortTitle}
             </h2>
             <p className="mt-2 text-lg font-semibold leading-relaxed text-ink">
-              Be kind. Protect families. Share what helps. No selling, no
-              politics, no jerks. Everyone belongs.
+              {t.shortBody}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/join" className="btn btn-primary">
-                Join EPIC
+                {t.join}
               </Link>
               <Link href="/help" className="btn btn-secondary">
-                Get help
+                {t.getHelp}
               </Link>
             </div>
           </section>

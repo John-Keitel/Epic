@@ -4,6 +4,9 @@ import { Sparkles } from "lucide-react";
 import { PostCard } from "@/components/post-card";
 import { PostComposer } from "@/components/post-composer";
 import { requireViewer } from "@/lib/auth";
+import { localizedSpaceName } from "@/lib/i18n/content";
+import { fill } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 import { getCommentCounts, getReactionSummaries } from "@/lib/queries";
 import { getSpaceBySlug } from "@/lib/spaces";
 import type { Post } from "@/lib/types";
@@ -36,6 +39,8 @@ export default async function SpacePage({
 
   const space = await getSpaceBySlug(supabase, slug);
   if (!space) notFound();
+  const { dict } = await getI18n();
+  const t = dict.space;
 
   let posts: Post[] = [];
   let total = 0;
@@ -78,6 +83,7 @@ export default async function SpacePage({
 
   const hasOlder = sort === "new" && total > to + 1;
   const basePath = `/spaces/${space.slug}`;
+  const spaceName = localizedSpaceName(space.slug, space.name, dict);
 
   return (
     <div className="space-y-4" id="feed">
@@ -85,17 +91,17 @@ export default async function SpacePage({
         <PostComposer
           spaceId={space.id}
           spaceSlug={space.slug}
-          spaceName={space.name}
+          spaceName={spaceName}
         />
       ) : (
         <div className="card p-4 text-sm font-semibold text-ink-soft">
-          Posting is paused while your membership status is reviewed.
+          {t.postingPaused}
         </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-bold text-ink">
-          Conversation
+          {t.conversation}
         </h2>
         <div className="flex gap-1 rounded-xl border border-line bg-white/70 p-1">
           <Link
@@ -107,7 +113,7 @@ export default async function SpacePage({
                 : "text-ink-soft hover:bg-cream-deep"
             }`}
           >
-            New
+            {t.new}
           </Link>
           <Link
             href={`${basePath}?sort=top`}
@@ -118,7 +124,7 @@ export default async function SpacePage({
                 : "text-ink-soft hover:bg-cream-deep"
             }`}
           >
-            Top
+            {t.top}
           </Link>
         </div>
       </div>
@@ -127,12 +133,9 @@ export default async function SpacePage({
         <div className="card p-8 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-sun" aria-hidden />
           <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-            Start the conversation
+            {t.emptyTitle}
           </h2>
-          <p className="mt-1 text-ink-soft">
-            This room is quiet. You could be the first to say something worth
-            gathering around.
-          </p>
+          <p className="mt-1 text-ink-soft">{t.emptyBody}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -152,27 +155,27 @@ export default async function SpacePage({
       {sort === "new" ? (
         <nav
           className="flex items-center justify-between gap-3"
-          aria-label="Space feed pages"
+          aria-label={t.feedPagesLabel}
         >
           {page > 1 ? (
             <Link
               href={`${basePath}?page=${page - 1}`}
               className="btn btn-secondary btn-sm"
             >
-              Newer
+              {dict.common.newer}
             </Link>
           ) : (
             <span />
           )}
           <span className="text-xs font-bold uppercase tracking-wide text-ink-soft/70">
-            Page {page}
+            {fill(dict.common.page, { page })}
           </span>
           {hasOlder ? (
             <Link
               href={`${basePath}?page=${page + 1}`}
               className="btn btn-secondary btn-sm"
             >
-              Older
+              {dict.common.older}
             </Link>
           ) : (
             <span />
@@ -180,7 +183,7 @@ export default async function SpacePage({
         </nav>
       ) : (
         <p className="text-center text-xs font-bold uppercase tracking-wide text-ink-soft/70">
-          Top posts from recent activity
+          {t.topNote}
         </p>
       )}
     </div>

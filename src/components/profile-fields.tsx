@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/i18n-provider";
 import { COMMUNITY_ROLES } from "@/lib/constants";
 
 export function ProfileFields({
@@ -13,12 +16,15 @@ export function ProfileFields({
     show_bio?: boolean;
   };
 }) {
+  const { dict } = useI18n();
+  const p = dict.profile;
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="display_name" className="field-label">
-            Name you go by
+            {p.displayName}
           </label>
           <input
             id="display_name"
@@ -31,7 +37,7 @@ export function ProfileFields({
         </div>
         <div>
           <label htmlFor="role_title" className="field-label">
-            What do you do?
+            {p.role}
           </label>
           <select
             id="role_title"
@@ -39,10 +45,10 @@ export function ProfileFields({
             defaultValue={defaults?.role_title ?? ""}
             className="field"
           >
-            <option value="">Prefer not to say</option>
+            <option value="">{p.preferNot}</option>
             {COMMUNITY_ROLES.map((role) => (
               <option key={role} value={role}>
-                {role}
+                {dict.roles[role]}
               </option>
             ))}
           </select>
@@ -51,7 +57,7 @@ export function ProfileFields({
 
       <div>
         <label htmlFor="region" className="field-label">
-          Region
+          {p.region}
         </label>
         <input
           id="region"
@@ -59,13 +65,13 @@ export function ProfileFields({
           maxLength={80}
           defaultValue={defaults?.region ?? ""}
           className="field"
-          placeholder="Ohio, or just “Midwest”"
+          placeholder={p.regionPlaceholder}
         />
       </div>
 
       <div>
         <label htmlFor="bio" className="field-label">
-          A little about you
+          {p.bio}
         </label>
         <textarea
           id="bio"
@@ -74,13 +80,13 @@ export function ProfileFields({
           maxLength={500}
           defaultValue={defaults?.bio ?? ""}
           className="field resize-y"
-          placeholder="Years in the work, what you care about, or what you'd love to learn."
+          placeholder={p.bioPlaceholder}
         />
       </div>
 
       <fieldset className="rounded-xl border border-line bg-cream/60 p-3">
         <legend className="px-1 text-xs font-extrabold uppercase tracking-wide text-ink-soft">
-          Show on my profile
+          {p.showOnProfile}
         </legend>
         <div className="mt-1 space-y-2 text-sm font-semibold text-ink-soft">
           <label className="flex items-center gap-2">
@@ -90,7 +96,7 @@ export function ProfileFields({
               defaultChecked={defaults?.show_role ?? true}
               className="h-4 w-4 accent-[#14a8a2]"
             />
-            My role
+            {p.showRole}
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -99,7 +105,7 @@ export function ProfileFields({
               defaultChecked={defaults?.show_region ?? true}
               className="h-4 w-4 accent-[#14a8a2]"
             />
-            My region
+            {p.showRegion}
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -108,13 +114,10 @@ export function ProfileFields({
               defaultChecked={defaults?.show_bio ?? true}
               className="h-4 w-4 accent-[#14a8a2]"
             />
-            My bio
+            {p.showBio}
           </label>
         </div>
-        <p className="mt-2 text-xs text-ink-soft/80">
-          Your name and handle are always visible to signed-in members. Hidden
-          fields are never sent to other members.
-        </p>
+        <p className="mt-2 text-xs text-ink-soft/80">{p.visibilityNote}</p>
       </fieldset>
     </>
   );

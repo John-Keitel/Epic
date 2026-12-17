@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
 import { createClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm() {
   const router = useRouter();
+  const { dict } = useI18n();
+  const t = dict.auth.reset;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,11 +20,11 @@ export function ResetPasswordForm() {
     const confirm = String(form.get("confirm") ?? "");
 
     if (password.length < 8) {
-      setError("Choose a password with at least 8 characters.");
+      setError(t.errors.short);
       return;
     }
     if (password !== confirm) {
-      setError("Those passwords don’t match.");
+      setError(t.errors.mismatch);
       return;
     }
 
@@ -43,7 +46,7 @@ export function ResetPasswordForm() {
     <form onSubmit={handleSubmit} className="card space-y-4 p-6">
       <div>
         <label htmlFor="password" className="field-label">
-          New password
+          {t.newPassword}
         </label>
         <input
           id="password"
@@ -57,7 +60,7 @@ export function ResetPasswordForm() {
       </div>
       <div>
         <label htmlFor="confirm" className="field-label">
-          Confirm password
+          {t.confirm}
         </label>
         <input
           id="confirm"
@@ -75,7 +78,7 @@ export function ResetPasswordForm() {
         </p>
       ) : null}
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
-        {pending ? "Saving…" : "Save new password"}
+        {pending ? t.saving : t.submit}
       </button>
     </form>
   );

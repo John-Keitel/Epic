@@ -6,9 +6,11 @@ import { ReactionBar, type ReactionSummary } from "@/components/reaction-bar";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
 import { timeAgo } from "@/lib/format";
+import { localizedSpaceName } from "@/lib/i18n/content";
+import { getI18n } from "@/lib/i18n/server";
 import type { Post } from "@/lib/types";
 
-export function PostCard({
+export async function PostCard({
   post,
   reactions,
   commentCount,
@@ -21,28 +23,29 @@ export function PostCard({
   path: string;
   viewerId: string;
 }) {
+  const { locale, dict } = await getI18n();
   const author = post.author;
 
   return (
     <article className="card p-4 sm:p-5">
       <header className="flex items-center gap-3">
-        <Avatar name={author?.display_name ?? "EPIC member"} />
+        <Avatar name={author?.display_name ?? dict.posts.memberFallback} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <Link
               href={author ? `/members/${author.handle}` : "#"}
               className="font-display text-base font-bold text-ink hover:text-coral"
             >
-              {author?.display_name ?? "Former member"}
+              {author?.display_name ?? dict.posts.formerMember}
             </Link>
             <span className="text-xs font-semibold text-ink-soft">
               {post.space ? (
                 <Link href={`/spaces/${post.space.slug}`} className="hover:underline">
-                  {post.space.name}
+                  {localizedSpaceName(post.space.slug, post.space.name, dict)}
                 </Link>
               ) : null}
               {" · "}
-              {timeAgo(post.created_at)}
+              {timeAgo(post.created_at, dict.time, locale)}
             </span>
           </div>
         </div>
@@ -83,7 +86,7 @@ export function PostCard({
                 type="submit"
                 className="text-xs font-bold text-ink-soft/70 hover:text-coral-dark"
               >
-                Block
+                {dict.posts.block}
               </button>
             </form>
           ) : null}

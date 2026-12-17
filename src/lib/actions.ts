@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/lib/constants";
+import { getDictionary } from "@/lib/i18n/server";
 import type { Profile, ReactionKind } from "@/lib/types";
 
 export type ActionResult = { error?: string; success?: string } | null;
@@ -15,15 +16,16 @@ async function requireMember() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const dict = await getDictionary();
 
-  if (!user) throw new Error("Please sign in to continue.");
+  if (!user) throw new Error(dict.actions.signInRequired);
 
   const { data: profile } = await supabase
     .from("my_profile")
     .select("*")
     .maybeSingle();
 
-  if (!profile) throw new Error("Your member profile is not ready yet.");
+  if (!profile) throw new Error(dict.actions.profileNotReady);
 
   return { supabase, user, profile: profile as Profile };
 }
@@ -31,14 +33,15 @@ async function requireMember() {
 async function requireActingMember() {
   const session = await requireMember();
   if (session.profile.status !== "active") {
-    throw new Error("Your membership is not active. Contact a moderator.");
+    const dict = await getDictionary();
+    throw new Error(dict.actions.membershipInactive);
   }
   return session;
 }
 
-function message(error: unknown) {
+function message(error: unknown, fallback: string) {
   if (error instanceof Error && error.message) return error.message;
-  return "Something went wrong. Please try again.";
+  return fallback;
 }
 
 export async function createPost(
@@ -47,6 +50,7 @@ export async function createPost(
 ): Promise<ActionResult> {
   let postId: string | null = null;
   let spaceSlug = "";
+  const a = (await getDictionary()).actions;
 
   try {
     const { supabase, user } = await requireActingMember();
@@ -55,10 +59,10 @@ export async function createPost(
     const title = String(formData.get("title") ?? "").trim();
     const body = String(formData.get("body") ?? "").trim();
 
-    if (!spaceId) return { error: "Choose a space for your post." };
-    if (body.length < 2) return { error: "Share a little more before posting." };
-    if (body.length > 5000) return { error: "Posts are limited to 5,000 characters." };
-    if (title.length > 120) return { error: "Titles are limited to 120 characters." };
+    if (!spaceId) return { error: a.chooseSpace };
+    if (body.length < 2) return { error: a.postTooShort };
+    if (body.length > 5000) return { error: a.postTooLong };
+    if (title.length > 120) return { error: a.titleTooLong };
 
     const { data, error } = await supabase
       .from("posts")
@@ -71,10 +75,10 @@ export async function createPost(
       .select("id")
       .single();
 
-    if (error) return { error: "We could not save that post. Please try again." };
+    if (error) return { error: a.postSaveFailed };
     postId = data.id;
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   revalidatePath("/home");
@@ -88,6 +92,7 @@ export async function deletePost(
   formData: FormData,
 ): Promise<ActionResult> {
   let redirectTo = "/home";
+  const a = (await getDictionary()).actions;
 
   try {
     const { supabase, user } = await requireMember();
@@ -99,7 +104,7 @@ export async function deletePost(
         ? requestedRedirect
         : "/home";
 
-    if (!postId) return { error: "That post could not be found." };
+    if (!postId) return { error: a.postNotFound };
 
     const { data: post } = await supabase
       .from("posts")
@@ -108,7 +113,7 @@ export async function deletePost(
       .eq("author_id", user.id)
       .maybeSingle();
 
-    if (!post) return { error: "That post could not be found." };
+    if (!post) return { error: a.postNotFound };
 
     const { error } = await supabase
       .from("posts")
@@ -117,7 +122,7 @@ export async function deletePost(
       .eq("author_id", user.id);
 
     if (error) {
-      return { error: "We could not delete that post. Please try again." };
+      return { error: a.postDeleteFailed };
     }
 
     const space = (post as unknown as { space?: { slug?: string } | null }).space;
@@ -132,7 +137,7 @@ export async function deletePost(
     if (space?.slug) revalidatePath(`/spaces/${space.slug}`, "layout");
     revalidatePath(redirectTo);
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   redirect(redirectTo);
@@ -142,14 +147,15 @@ export async function addComment(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const a = (await getDictionary()).actions;
   try {
     const { supabase, user } = await requireActingMember();
     const postId = String(formData.get("post_id") ?? "");
     const body = String(formData.get("body") ?? "").trim();
 
-    if (!postId) return { error: "That discussion could not be found." };
-    if (body.length < 1) return { error: "Write a reply first." };
-    if (body.length > 2000) return { error: "Replies are limited to 2,000 characters." };
+    if (!postId) return { error: a.discussionNotFound };
+    if (body.length < 1) return { error: a.replyEmpty };
+    if (body.length > 2000) return { error: a.replyTooLong };
 
     const { error } = await supabase.from("comments").insert({
       post_id: postId,
@@ -157,14 +163,14 @@ export async function addComment(
       body,
     });
 
-    if (error) return { error: "We could not save that reply. Please try again." };
+    if (error) return { error: a.replySaveFailed };
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   revalidatePath(`/posts/${formData.get("post_id")}`);
   revalidatePath("/home");
-  return { success: "Reply posted." };
+  return { success: a.replyPosted };
 }
 
 export async function toggleReaction(formData: FormData) {
@@ -229,6 +235,7 @@ export async function reportContent(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const a = (await getDictionary()).actions;
   try {
     const { supabase, user } = await requireActingMember();
     const targetType = String(formData.get("target_type") ?? "");
@@ -237,10 +244,10 @@ export async function reportContent(
     const details = String(formData.get("details") ?? "").trim();
 
     if (!["post", "comment", "member"].includes(targetType)) {
-      return { error: "That report type is not supported." };
+      return { error: a.reportTypeUnsupported };
     }
-    if (!targetId || !reason) return { error: "Choose a reason for the report." };
-    if (details.length > 1000) return { error: "Keep details under 1,000 characters." };
+    if (!targetId || !reason) return { error: a.reportReasonRequired };
+    if (details.length > 1000) return { error: a.reportDetailsTooLong };
 
     const { error } = await supabase.from("reports").insert({
       reporter_id: user.id,
@@ -250,16 +257,13 @@ export async function reportContent(
       details: details || null,
     });
 
-    if (error) return { error: "We could not file that report. Please try again." };
+    if (error) return { error: a.reportFailed };
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   revalidatePath("/admin");
-  return {
-    success:
-      "Thank you. A moderator will review this. For urgent safety concerns, use the contact route in Help.",
-  };
+  return { success: a.reportSuccess };
 }
 
 export async function completeOnboarding(
@@ -267,6 +271,7 @@ export async function completeOnboarding(
   formData: FormData,
 ): Promise<ActionResult> {
   let handle = "";
+  const a = (await getDictionary()).actions;
 
   try {
     const { supabase, user, profile } = await requireActingMember();
@@ -276,9 +281,9 @@ export async function completeOnboarding(
     const region = String(formData.get("region") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
 
-    if (displayName.length < 1) return { error: "Add the name you want members to see." };
-    if (displayName.length > 60) return { error: "Keep your display name under 60 characters." };
-    if (bio.length > 500) return { error: "Bios are limited to 500 characters." };
+    if (displayName.length < 1) return { error: a.displayNameRequired };
+    if (displayName.length > 60) return { error: a.displayNameTooLong };
+    if (bio.length > 500) return { error: a.bioTooLong };
 
     const { error } = await supabase
       .from("profiles")
@@ -293,7 +298,7 @@ export async function completeOnboarding(
       })
       .eq("id", user.id);
 
-    if (error) return { error: "We could not save your profile. Please try again." };
+    if (error) return { error: a.profileSaveFailed };
 
     await supabase.from("terms_acceptance").upsert(
       { user_id: user.id, version: TERMS_VERSION },
@@ -302,7 +307,7 @@ export async function completeOnboarding(
 
     handle = profile.handle;
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   revalidatePath("/home");
@@ -314,6 +319,7 @@ export async function updateProfile(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
+  const a = (await getDictionary()).actions;
   try {
     const { supabase, user, profile } = await requireActingMember();
 
@@ -322,9 +328,9 @@ export async function updateProfile(
     const region = String(formData.get("region") ?? "").trim();
     const bio = String(formData.get("bio") ?? "").trim();
 
-    if (displayName.length < 1) return { error: "Add the name you want members to see." };
-    if (displayName.length > 60) return { error: "Keep your display name under 60 characters." };
-    if (bio.length > 500) return { error: "Bios are limited to 500 characters." };
+    if (displayName.length < 1) return { error: a.displayNameRequired };
+    if (displayName.length > 60) return { error: a.displayNameTooLong };
+    if (bio.length > 500) return { error: a.bioTooLong };
 
     const { error } = await supabase
       .from("profiles")
@@ -339,34 +345,35 @@ export async function updateProfile(
       })
       .eq("id", user.id);
 
-    if (error) return { error: "We could not save your profile. Please try again." };
+    if (error) return { error: a.profileSaveFailed };
 
     revalidatePath(`/members/${profile.handle}`);
     revalidatePath("/members");
     revalidatePath("/home");
-    return { success: "Profile updated." };
+    return { success: a.profileUpdated };
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 }
 
 export async function deleteAccount(): Promise<ActionResult> {
   const supabase = await createClient();
+  const a = (await getDictionary()).actions;
 
   try {
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return { error: "Please sign in to continue." };
+    if (!user) return { error: a.signInRequired };
 
     const { error } = await supabase.rpc("delete_own_account");
 
     if (error) {
-      return { error: "We could not delete your account. Please try again." };
+      return { error: a.accountDeleteFailed };
     }
   } catch (error) {
-    return { error: message(error) };
+    return { error: message(error, a.genericError) };
   }
 
   await supabase.auth.signOut({ scope: "local" });

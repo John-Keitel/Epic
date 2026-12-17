@@ -1,22 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getDictionary } from "@/lib/i18n/server";
 
-export function Logo({
+export async function Logo({
   href = "/",
   className = "",
 }: {
   href?: string;
   className?: string;
 }) {
+  const dict = await getDictionary();
+
   return (
     <Link
       href={href}
       className={`inline-flex shrink-0 items-center ${className}`}
-      aria-label="EPIC — The Funeral Community Where Everyone Belongs"
+      aria-label={dict.meta.title}
     >
       <Image
         src="/epic-logo.png"
-        alt="EPIC — The Funeral Community Where Everyone Belongs"
+        alt={dict.meta.title}
         width={1600}
         height={557}
         priority

@@ -4,6 +4,9 @@ import { ArrowRight, PenLine, Users } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { MemberCard } from "@/components/member-card";
 import { requireViewer } from "@/lib/auth";
+import { localizedSpaceName } from "@/lib/i18n/content";
+import { fill, pluralize } from "@/lib/i18n/format";
+import { getDictionary } from "@/lib/i18n/server";
 import {
   getSpaceBySlug,
   getSpaceContributors,
@@ -25,6 +28,10 @@ export default async function SpaceMembersPage({
 
   const space = await getSpaceBySlug(supabase, slug);
   if (!space) notFound();
+
+  const dict = await getDictionary();
+  const t = dict.space.members;
+  const spaceName = localizedSpaceName(space.slug, space.name, dict);
 
   const contributors = await getSpaceContributors(supabase, space.id);
   const contributorIds = contributors.map((entry) => entry.id);
@@ -64,18 +71,15 @@ export default async function SpaceMembersPage({
       <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold text-ink">
           <Users className={`h-5 w-5 ${style.text}`} aria-hidden />
-          Members of {space.name}
+          {fill(t.title, { name: spaceName })}
         </h2>
-        <p className="mt-2 max-w-2xl text-ink-soft">
-          The people who call this room home, plus the voices who keep the
-          conversation going.
-        </p>
+        <p className="mt-2 max-w-2xl text-ink-soft">{t.body}</p>
       </section>
 
       <section className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-xl font-bold text-ink">
-            Joined this space
+            {t.joinedTitle}
           </h3>
           <span className="rounded-full bg-cream-deep px-2.5 py-1 text-xs font-extrabold text-ink-soft">
             {joinedMembers.length}
@@ -84,8 +88,7 @@ export default async function SpaceMembersPage({
 
         {joinedMembers.length === 0 ? (
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            No one has joined yet. Be the first — use the join button at the top
-            of this space.
+            {t.noJoined}
           </p>
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -100,7 +103,7 @@ export default async function SpaceMembersPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
             <PenLine className={`h-4 w-4 ${style.text}`} aria-hidden />
-            Top contributors
+            {t.contributorsTitle}
           </h3>
           <span className="rounded-full bg-cream-deep px-2.5 py-1 text-xs font-extrabold text-ink-soft">
             {contributors.length}
@@ -109,7 +112,7 @@ export default async function SpaceMembersPage({
 
         {contributors.length === 0 ? (
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            No posts yet. The first voice in this room could be yours.
+            {t.noPosts}
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
@@ -131,7 +134,7 @@ export default async function SpaceMembersPage({
                       {profile.display_name}
                       {profile.id === user.id ? (
                         <span className="ml-2 rounded-full bg-teal/10 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-teal">
-                          You
+                          {t.you}
                         </span>
                       ) : null}
                     </Link>
@@ -140,7 +143,7 @@ export default async function SpaceMembersPage({
                     </span>
                   </span>
                   <span className="shrink-0 rounded-full bg-cream-deep px-2.5 py-1 text-xs font-bold text-ink-soft">
-                    {count} {count === 1 ? "post" : "posts"}
+                    {count} {pluralize(count, dict.common.posts)}
                   </span>
                 </li>
               );
@@ -154,7 +157,7 @@ export default async function SpaceMembersPage({
           href={`/spaces/${space.slug}`}
           className="inline-flex items-center gap-1 text-sm font-bold text-coral hover:underline"
         >
-          Back to the {space.name} feed
+          {fill(t.backToFeed, { name: spaceName })}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>

@@ -1,3 +1,5 @@
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+
 function isRateLimit(message: string) {
   return (
     message.includes("rate limit") ||
@@ -13,37 +15,43 @@ function isUnauthorizedAddress(message: string) {
   );
 }
 
-export function signUpErrorMessage(message: string) {
+export function signUpErrorMessage(
+  message: string,
+  errors: Dictionary["authErrors"],
+) {
   const lower = message.toLowerCase();
 
   if (lower.includes("already registered") || lower.includes("user_already_exists")) {
-    return "That email already has an EPIC account. Try signing in instead.";
+    return errors.accountExists;
   }
 
   if (isRateLimit(lower)) {
-    return "Too many emails sent recently. Wait a little while, then try again.";
+    return errors.rateLimit;
   }
 
   if (isUnauthorizedAddress(lower)) {
-    return "This address cannot receive EPIC mail yet. If you run this site, add the address to your Supabase organization or configure custom SMTP.";
+    return errors.unauthorizedAddress;
   }
 
   if (lower.includes("signup_disabled")) {
-    return "New signups are paused right now.";
+    return errors.signupDisabled;
   }
 
   return message;
 }
 
-export function emailSendErrorMessage(message: string) {
+export function emailSendErrorMessage(
+  message: string,
+  errors: Dictionary["authErrors"],
+) {
   const lower = message.toLowerCase();
 
   if (isRateLimit(lower)) {
-    return "Too many emails sent recently. Wait a little while, then try again.";
+    return errors.rateLimit;
   }
 
   if (isUnauthorizedAddress(lower)) {
-    return "This address cannot receive EPIC mail yet. If you run this site, add the address to your Supabase organization or configure custom SMTP.";
+    return errors.unauthorizedAddress;
   }
 
   return message;

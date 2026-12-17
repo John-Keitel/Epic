@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
+import { getDictionary } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function SiteHeader() {
@@ -8,6 +10,7 @@ export async function SiteHeader() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const dict = await getDictionary();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/95 backdrop-blur">
@@ -15,29 +18,30 @@ export async function SiteHeader() {
         <Logo />
 
         <nav
-          aria-label="Main"
+          aria-label={dict.header.mainNav}
           className="hidden items-center gap-6 text-sm font-bold text-ink lg:flex"
         >
           <Link href="/#community" className="hover:text-coral">
-            Community
+            {dict.header.nav.community}
           </Link>
           <Link href="/#stories" className="hover:text-coral">
-            Stories
+            {dict.header.nav.stories}
           </Link>
           <Link href="/#gatherings" className="hover:text-coral">
-            Gatherings
+            {dict.header.nav.gatherings}
           </Link>
           <Link href="/guidelines" className="hover:text-coral">
-            About EPIC
+            {dict.header.nav.about}
           </Link>
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
           {user ? (
             <>
               <SignOutButton />
               <Link href="/home" className="btn btn-primary text-sm">
-                Explore
+                {dict.header.explore}
               </Link>
             </>
           ) : (
@@ -46,10 +50,10 @@ export async function SiteHeader() {
                 href="/login"
                 className="text-sm font-bold text-ink hover:text-coral"
               >
-                Sign In
+                {dict.header.signIn}
               </Link>
               <Link href="/join" className="btn btn-primary text-sm">
-                Come Sit With Us
+                {dict.header.comeSitWithUs}
               </Link>
             </>
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/components/i18n-provider";
 import { toggleReaction } from "@/lib/actions";
 import { REACTION_META, type ReactionKind } from "@/lib/types";
 
@@ -17,8 +18,10 @@ function ReactionButton({
   mine,
   path,
 }: ReactionSummary & { postId: string; path: string }) {
+  const { dict } = useI18n();
   const { pending } = useFormStatus();
   const meta = REACTION_META[kind];
+  const label = dict.reactions[kind];
 
   return (
     <form action={toggleReaction}>
@@ -29,7 +32,7 @@ function ReactionButton({
         type="submit"
         disabled={pending}
         aria-pressed={mine}
-        aria-label={`${meta.label} (${count})`}
+        aria-label={`${label} (${count})`}
         className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-bold transition ${
           mine
             ? "bg-coral/10 text-coral"

@@ -2,18 +2,22 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/components/i18n-provider";
 import { addComment, type ActionResult } from "@/lib/actions";
 
 function SubmitButton() {
+  const { dict } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-secondary btn-sm">
-      {pending ? "Sending…" : "Reply"}
+      {pending ? dict.posts.commentSending : dict.posts.commentSubmit}
     </button>
   );
 }
 
 export function CommentForm({ postId }: { postId: string }) {
+  const { dict } = useI18n();
+  const p = dict.posts;
   const [state, formAction] = useActionState<ActionResult, FormData>(
     addComment,
     null,
@@ -23,7 +27,7 @@ export function CommentForm({ postId }: { postId: string }) {
     <form action={formAction} className="mt-4">
       <input type="hidden" name="post_id" value={postId} />
       <label htmlFor="new-comment" className="field-label">
-        Add a reply
+        {p.commentLabel}
       </label>
       <textarea
         id="new-comment"
@@ -31,13 +35,11 @@ export function CommentForm({ postId }: { postId: string }) {
         required
         maxLength={2000}
         rows={3}
-        placeholder="Be warm, be useful, be yourself."
+        placeholder={p.commentPlaceholder}
         className="field resize-y"
       />
       <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="text-xs text-ink-soft/80">
-          No case details or identifying information.
-        </span>
+        <span className="text-xs text-ink-soft/80">{p.commentNote}</span>
         <SubmitButton />
       </div>
       {state?.error ? (

@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { localizedRoleTitle } from "@/lib/i18n/content";
+import { getDictionary } from "@/lib/i18n/server";
 import type { DirectoryProfile } from "@/lib/types";
 
-export function MemberCard({ member }: { member: DirectoryProfile }) {
+export async function MemberCard({ member }: { member: DirectoryProfile }) {
+  const dict = await getDictionary();
+
   return (
     <Link
       href={`/members/${member.handle}`}
@@ -17,7 +21,7 @@ export function MemberCard({ member }: { member: DirectoryProfile }) {
         <p className="text-xs font-semibold text-ink-soft">@{member.handle}</p>
         {member.role_title ? (
           <p className="mt-1 truncate text-sm font-semibold text-ink-soft">
-            {member.role_title}
+            {localizedRoleTitle(member.role_title, dict)}
           </p>
         ) : null}
         {member.region ? (

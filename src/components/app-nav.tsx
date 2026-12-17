@@ -11,23 +11,24 @@ import {
   Users,
   Compass,
 } from "lucide-react";
+import { useI18n } from "@/components/i18n-provider";
 import type { Profile } from "@/lib/types";
 
 const DESKTOP = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/spaces", label: "Spaces", icon: Compass },
-  { href: "/members", label: "Members", icon: Users },
-  { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
+  { href: "/home", labelKey: "home", icon: Home },
+  { href: "/spaces", labelKey: "spaces", icon: Compass },
+  { href: "/members", labelKey: "members", icon: Users },
+  { href: "/notifications", labelKey: "notifications", icon: Bell },
+  { href: "/settings", labelKey: "settings", icon: Settings },
+] as const;
 
 const MOBILE = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/spaces", label: "Spaces", icon: Compass },
-  { href: "/members", label: "Members", icon: Users },
-  { href: "/notifications", label: "Alerts", icon: Bell },
-  { href: "/settings", label: "Me", icon: Settings },
-];
+  { href: "/home", labelKey: "home", icon: Home },
+  { href: "/spaces", labelKey: "spaces", icon: Compass },
+  { href: "/members", labelKey: "members", icon: Users },
+  { href: "/notifications", labelKey: "alerts", icon: Bell },
+  { href: "/settings", labelKey: "me", icon: Settings },
+] as const;
 
 export function AppNav({
   profile,
@@ -37,15 +38,20 @@ export function AppNav({
   unreadCount: number;
 }) {
   const pathname = usePathname();
-  const isStaff = profile.community_role === "moderator" || profile.community_role === "admin";
+  const { dict } = useI18n();
+  const isStaff =
+    profile.community_role === "moderator" || profile.community_role === "admin";
 
   const active = (href: string) =>
     href === "/home" ? pathname === "/home" : pathname.startsWith(href);
 
   return (
     <>
-      <nav aria-label="Community" className="hidden flex-col gap-1 md:flex">
-        {DESKTOP.map(({ href, label, icon: Icon }) => (
+      <nav
+        aria-label={dict.nav.mainLabel}
+        className="hidden flex-col gap-1 md:flex"
+      >
+        {DESKTOP.map(({ href, labelKey, icon: Icon }) => (
           <Link
             key={href}
             href={href}
@@ -57,7 +63,7 @@ export function AppNav({
           >
             <span className="flex items-center gap-3">
               <Icon className="h-5 w-5" aria-hidden />
-              {label}
+              {dict.nav[labelKey]}
             </span>
             {href === "/notifications" && unreadCount > 0 ? (
               <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-extrabold text-white">
@@ -77,16 +83,16 @@ export function AppNav({
             }`}
           >
             <Shield className="h-5 w-5" aria-hidden />
-            Moderation
+            {dict.nav.moderation}
           </Link>
         ) : null}
       </nav>
 
       <nav
-        aria-label="Community"
+        aria-label={dict.nav.mainLabel}
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-cream/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        {MOBILE.map(({ href, label, icon: Icon }) => (
+        {MOBILE.map(({ href, labelKey, icon: Icon }) => (
           <Link
             key={href}
             href={href}
@@ -95,7 +101,7 @@ export function AppNav({
             }`}
           >
             <Icon className="h-5 w-5" aria-hidden />
-            {label}
+            {dict.nav[labelKey]}
             {href === "/notifications" && unreadCount > 0 ? (
               <span className="absolute right-1/4 top-1 h-2 w-2 rounded-full bg-coral" />
             ) : null}

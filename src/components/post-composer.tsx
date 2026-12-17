@@ -2,13 +2,16 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/components/i18n-provider";
 import { createPost, type ActionResult } from "@/lib/actions";
+import { fill } from "@/lib/i18n/format";
 
 function SubmitButton() {
+  const { dict } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-primary btn-sm">
-      {pending ? "Posting…" : "Share with EPIC"}
+      {pending ? dict.composer.posting : dict.composer.submit}
     </button>
   );
 }
@@ -22,6 +25,8 @@ export function PostComposer({
   spaceSlug: string;
   spaceName: string;
 }) {
+  const { dict } = useI18n();
+  const c = dict.composer;
   const [state, formAction] = useActionState<ActionResult, FormData>(
     createPost,
     null,
@@ -33,18 +38,18 @@ export function PostComposer({
       <input type="hidden" name="space_slug" value={spaceSlug} />
 
       <label htmlFor={`post-title-${spaceSlug}`} className="field-label">
-        Title <span className="font-normal normal-case">(optional)</span>
+        {c.title} <span className="font-normal normal-case">{c.optional}</span>
       </label>
       <input
         id={`post-title-${spaceSlug}`}
         name="title"
         maxLength={120}
-        placeholder="Give it a short headline"
+        placeholder={c.titlePlaceholder}
         className="field mb-3"
       />
 
       <label htmlFor={`post-body-${spaceSlug}`} className="field-label">
-        What&apos;s on your mind in {spaceName}?
+        {fill(c.prompt, { space: spaceName })}
       </label>
       <textarea
         id={`post-body-${spaceSlug}`}
@@ -53,14 +58,13 @@ export function PostComposer({
         minLength={2}
         maxLength={5000}
         rows={4}
-        placeholder="Share a question, a story, or a small win. Real people are listening."
+        placeholder={c.bodyPlaceholder}
         className="field resize-y"
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-md text-xs leading-relaxed text-ink-soft/80">
-          Please don&apos;t share names, photos, or identifying details about
-          families or the people you serve.
+          {c.note}
         </p>
         <SubmitButton />
       </div>

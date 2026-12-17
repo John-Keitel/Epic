@@ -3,20 +3,24 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { useI18n } from "@/components/i18n-provider";
 import { completeOnboarding, type ActionResult } from "@/lib/actions";
 import { ProfileFields } from "@/components/profile-fields";
 import type { Profile } from "@/lib/types";
 
 function SubmitButton() {
+  const { dict } = useI18n();
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-primary w-full">
-      {pending ? "Opening the door…" : "Step inside EPIC"}
+      {pending ? dict.profile.onboardingSubmitting : dict.profile.onboardingSubmit}
     </button>
   );
 }
 
 export function OnboardingForm({ profile }: { profile: Profile }) {
+  const { dict } = useI18n();
+  const p = dict.profile;
   const [state, formAction] = useActionState<ActionResult, FormData>(
     completeOnboarding,
     null,
@@ -27,12 +31,11 @@ export function OnboardingForm({ profile }: { profile: Profile }) {
       <ProfileFields defaults={profile} />
 
       <p className="rounded-xl bg-cream-deep px-3 py-2 text-xs leading-relaxed text-ink-soft">
-        By stepping inside you agree to our{" "}
+        {p.onboardingAgreeBefore}
         <Link href="/guidelines" className="font-bold underline">
-          community guidelines
+          {p.onboardingAgreeLink}
         </Link>
-        . Be kind, protect confidentiality, and keep EPIC free of sales pitches
-        and politics.
+        {p.onboardingAgreeAfter}
       </p>
 
       {state?.error ? (

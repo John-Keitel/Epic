@@ -4,11 +4,14 @@ import { Avatar } from "@/components/avatar";
 import { markNotificationsRead } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
 import { timeAgo } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import type { AppNotification } from "@/lib/types";
 
 export default async function NotificationsPage() {
   const { supabase, user } = await requireViewer();
   if (!user) return null;
+  const { locale, dict } = await getI18n();
+  const t = dict.notifications;
 
   const { data } = await supabase
     .from("notifications")
@@ -28,16 +31,14 @@ export default async function NotificationsPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-ink">
-            Notifications
+            {t.title}
           </h1>
-          <p className="mt-1 text-ink-soft">
-            Replies, mentions, and notes from the moderation team.
-          </p>
+          <p className="mt-1 text-ink-soft">{t.subtitle}</p>
         </div>
         {unread > 0 ? (
           <form action={markNotificationsRead}>
             <button type="submit" className="btn btn-secondary btn-sm">
-              Mark all read
+              {t.markAllRead}
             </button>
           </form>
         ) : null}
@@ -47,11 +48,9 @@ export default async function NotificationsPage() {
         <div className="card p-8 text-center">
           <Bell className="mx-auto h-8 w-8 text-teal" aria-hidden />
           <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-            All quiet for now
+            {t.emptyTitle}
           </h2>
-          <p className="mt-1 text-ink-soft">
-            When someone replies to you, it will show up here.
-          </p>
+          <p className="mt-1 text-ink-soft">{t.emptyBody}</p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -62,20 +61,23 @@ export default async function NotificationsPage() {
                   item.is_read ? "" : "border-teal/50 bg-teal/[0.04]"
                 }`}
               >
-                <Avatar name={item.actor?.display_name ?? "EPIC"} size="sm" />
+                <Avatar
+                  name={item.actor?.display_name ?? t.nameFallback}
+                  size="sm"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-ink-soft">
                     <span className="font-bold text-ink">
-                      {item.actor?.display_name ?? "A moderator"}
+                      {item.actor?.display_name ?? t.actorFallback}
                     </span>{" "}
                     {item.type === "reply"
-                      ? "replied to your post."
+                      ? t.reply
                       : item.type === "mention"
-                        ? "mentioned you."
-                        : "sent you a moderation note."}
+                        ? t.mention
+                        : t.moderation}
                   </p>
                   <p className="mt-0.5 text-xs font-semibold text-ink-soft/70">
-                    {timeAgo(item.created_at)}
+                    {timeAgo(item.created_at, dict.time, locale)}
                   </p>
                 </div>
                 {item.post_id ? (
@@ -83,7 +85,7 @@ export default async function NotificationsPage() {
                     href={`/posts/${item.post_id}`}
                     className="btn btn-ghost btn-sm text-teal"
                   >
-                    View
+                    {t.view}
                   </Link>
                 ) : null}
               </div>

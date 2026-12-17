@@ -1,19 +1,28 @@
-export function timeAgo(input: string | Date) {
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { fill } from "@/lib/i18n/format";
+
+export function timeAgo(
+  input: string | Date,
+  time: Dictionary["time"],
+  locale: Locale = "en",
+) {
   const date = typeof input === "string" ? new Date(input) : input;
   const seconds = Math.round((Date.now() - date.getTime()) / 1000);
 
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return time.justNow;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return fill(time.minutes, { count: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return fill(time.hours, { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return fill(time.days, { count: days });
 
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(locale === "en" ? "en-US" : locale, {
     month: "short",
     day: "numeric",
-    year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+    year:
+      date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
   });
 }
 

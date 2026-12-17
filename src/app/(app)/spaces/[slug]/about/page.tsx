@@ -9,10 +9,15 @@ import {
 } from "lucide-react";
 import { requireViewer } from "@/lib/auth";
 import {
+  localizedSpaceGuide,
+  localizedSpaceName,
+} from "@/lib/i18n/content";
+import { fill, pluralize } from "@/lib/i18n/format";
+import { getDictionary } from "@/lib/i18n/server";
+import {
   getSpaceBySlug,
   getSpaceMemberCount,
   getSpacePostCount,
-  spaceGuide,
   spaceStyle,
 } from "@/lib/spaces";
 
@@ -27,12 +32,16 @@ export default async function SpaceAboutPage({
   const space = await getSpaceBySlug(supabase, slug);
   if (!space) notFound();
 
+  const dict = await getDictionary();
+  const t = dict.space.about;
+
   const [postCount, memberCount] = await Promise.all([
     getSpacePostCount(supabase, space.id),
     getSpaceMemberCount(supabase, space.id),
   ]);
-  const guide = spaceGuide(space.slug);
+  const guide = localizedSpaceGuide(space.slug, dict);
   const style = spaceStyle(space.slug);
+  const spaceName = localizedSpaceName(space.slug, space.name, dict);
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -40,7 +49,7 @@ export default async function SpaceAboutPage({
         <div className="flex items-center gap-2">
           <BookOpen className={`h-5 w-5 ${style.text}`} aria-hidden />
           <h2 className="font-display text-2xl font-extrabold text-ink">
-            About {space.name}
+            {fill(t.title, { name: spaceName })}
           </h2>
         </div>
         <p className="mt-3 text-lg leading-relaxed text-ink-soft">
@@ -54,7 +63,7 @@ export default async function SpaceAboutPage({
               {postCount}
             </p>
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft/80">
-              {postCount === 1 ? "post" : "posts"}
+              {pluralize(postCount, dict.common.posts)}
             </p>
           </div>
           <div className="rounded-xl border border-line bg-cream/60 p-3">
@@ -63,7 +72,9 @@ export default async function SpaceAboutPage({
               {memberCount ?? "—"}
             </p>
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft/80">
-              {memberCount === 1 ? "member" : "members"}
+              {memberCount === null
+                ? dict.common.members.other
+                : pluralize(memberCount, dict.common.members)}
             </p>
           </div>
         </div>
@@ -71,7 +82,7 @@ export default async function SpaceAboutPage({
         <div className="mt-6">
           <h3 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
             <ShieldCheck className="h-4 w-4 text-teal" aria-hidden />
-            House rules
+            {t.houseRules}
           </h3>
           <ol className="mt-3 space-y-2">
             {guide.rules.map((rule, index) => (
@@ -87,10 +98,10 @@ export default async function SpaceAboutPage({
 
         <div className="mt-6 flex flex-wrap gap-2">
           <Link href="/guidelines" className="btn btn-secondary btn-sm">
-            Community guidelines
+            {t.guidelines}
           </Link>
           <Link href="/help" className="btn btn-ghost btn-sm text-ink-soft">
-            Get help
+            {t.getHelp}
           </Link>
         </div>
       </section>
@@ -98,38 +109,36 @@ export default async function SpaceAboutPage({
       <aside className="space-y-4">
         <section className="card p-5">
           <h2 className="font-display text-lg font-bold text-ink">
-            Find your people
+            {t.findPeopleTitle}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            See who is spending time in {space.name} and what they are talking
-            about.
+            {fill(t.findPeopleBody, { name: spaceName })}
           </p>
           <div className="mt-4 space-y-2">
             <Link
               href={`/spaces/${space.slug}/members`}
               className="btn btn-secondary btn-sm w-full"
             >
-              Meet the members
+              {t.meetMembers}
             </Link>
             <Link
               href={`/spaces/${space.slug}`}
               className="btn btn-primary btn-sm w-full"
             >
-              Go to the feed <ArrowRight className="h-4 w-4" aria-hidden />
+              {t.goToFeed} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </section>
 
         <section className="card p-5">
           <h2 className="font-display text-lg font-bold text-ink">
-            Looking for another room?
+            {t.anotherRoomTitle}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            EPIC has a few spaces, not a hundred empty forums. Browse the rest
-            of the community.
+            {t.anotherRoomBody}
           </p>
           <Link href="/spaces" className="btn btn-ghost btn-sm mt-3 text-coral">
-            All spaces <ArrowRight className="h-4 w-4" aria-hidden />
+            {t.allSpaces} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </section>
       </aside>

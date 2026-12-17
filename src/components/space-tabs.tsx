@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
 
 export function SpaceTabs({ slug }: { slug: string }) {
   const pathname = usePathname();
+  const { dict } = useI18n();
+  const t = dict.space;
   const base = `/spaces/${slug}`;
   const tabs = [
-    { href: base, label: "Feed" },
-    { href: `${base}/about`, label: "About" },
-    { href: `${base}/members`, label: "Members" },
+    { href: base, label: t.tabFeed },
+    { href: `${base}/about`, label: t.tabAbout },
+    { href: `${base}/members`, label: t.tabMembers },
   ];
 
   return (
     <nav
-      aria-label="Space sections"
+      aria-label={t.tabsLabel}
       className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white/70 p-1"
     >
       {tabs.map((tab) => {

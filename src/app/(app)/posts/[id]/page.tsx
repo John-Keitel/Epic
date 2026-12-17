@@ -9,6 +9,9 @@ import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
 import { timeAgo } from "@/lib/format";
+import { localizedSpaceName } from "@/lib/i18n/content";
+import { fill } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 import { getReactionSummaries } from "@/lib/queries";
 import type { Comment, Post } from "@/lib/types";
 
@@ -20,6 +23,8 @@ export default async function PostPage({
   const { id } = await params;
   const { supabase, user, profile } = await requireViewer();
   if (!user || !profile) return null;
+  const { locale, dict } = await getI18n();
+  const p = dict.posts;
 
   const { data: postRaw } = await supabase
     .from("posts")
@@ -49,6 +54,9 @@ export default async function PostPage({
   const reactions = await getReactionSummaries(supabase, [post.id], user.id);
   const path = `/posts/${post.id}`;
   const author = post.author;
+  const spaceName = post.space
+    ? localizedSpaceName(post.space.slug, post.space.name, dict)
+    : null;
 
   return (
     <div className="space-y-4">
@@ -57,29 +65,29 @@ export default async function PostPage({
         className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-coral"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        {post.space?.name ?? "Back to home"}
+        {spaceName ?? p.backToHome}
       </Link>
 
       <article className="card p-5 sm:p-6">
         <header className="flex items-center gap-3">
-          <Avatar name={author?.display_name ?? "EPIC member"} size="lg" />
+          <Avatar name={author?.display_name ?? p.memberFallback} size="lg" />
           <div>
             <Link
               href={author ? `/members/${author.handle}` : "#"}
               className="font-display text-xl font-bold text-ink hover:text-coral"
             >
-              {author?.display_name ?? "Former member"}
+              {author?.display_name ?? p.formerMember}
             </Link>
             <p className="text-sm text-ink-soft">
               {author ? `@${author.handle}` : ""}
             </p>
             <p className="text-xs font-semibold text-ink-soft/70">
-              {timeAgo(post.created_at)}
+              {timeAgo(post.created_at, dict.time, locale)}
               {post.space ? (
                 <>
                   {" · "}
                   <Link href={`/spaces/${post.space.slug}`} className="hover:underline">
-                    {post.space.name}
+                    {spaceName}
                   </Link>
                 </>
               ) : null}
@@ -114,7 +122,7 @@ export default async function PostPage({
                   type="submit"
                   className="text-xs font-bold text-ink-soft/70 hover:text-coral-dark"
                 >
-                  Block {author.display_name.split(" ")[0]}
+                  {fill(p.blockNamed, { name: author.display_name.split(" ")[0] })}
                 </button>
               </form>
             ) : null}
@@ -126,14 +134,19 @@ export default async function PostPage({
       <section className="card p-5 sm:p-6">
         <h2 className="font-display text-xl font-bold text-ink">
           {comments.length === 0
-            ? "No replies yet"
-            : `${comments.length} ${comments.length === 1 ? "reply" : "replies"}`}
+            ? p.replies.empty
+            : comments.length === 1
+              ? fill(p.replies.one, { count: comments.length })
+              : fill(p.replies.other, { count: comments.length })}
         </h2>
 
         <ol className="mt-4 space-y-4">
           {comments.map((comment) => (
             <li key={comment.id} className="flex gap-3">
-              <Avatar name={comment.author?.display_name ?? "EPIC member"} size="sm" />
+              <Avatar
+                name={comment.author?.display_name ?? p.memberFallback}
+                size="sm"
+              />
               <div className="min-w-0 flex-1 rounded-2xl bg-cream/70 px-4 py-3">
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <Link
@@ -142,10 +155,10 @@ export default async function PostPage({
                     }
                     className="text-sm font-bold text-ink hover:text-coral"
                   >
-                    {comment.author?.display_name ?? "Former member"}
+                    {comment.author?.display_name ?? p.formerMember}
                   </Link>
                   <span className="text-xs font-semibold text-ink-soft/70">
-                    {timeAgo(comment.created_at)}
+                    {timeAgo(comment.created_at, dict.time, locale)}
                   </span>
                   <span className="ml-auto flex items-center gap-3">
                     {comment.author && comment.author.id !== user.id ? (
@@ -160,7 +173,7 @@ export default async function PostPage({
                           type="submit"
                           className="text-[11px] font-bold text-ink-soft/60 hover:text-coral-dark"
                         >
-                          Block
+                          {p.block}
                         </button>
                       </form>
                     ) : null}
@@ -179,7 +192,7 @@ export default async function PostPage({
           <CommentForm postId={post.id} />
         ) : (
           <p className="mt-4 text-sm font-semibold text-ink-soft">
-            Replying is paused while your membership status is reviewed.
+            {p.replyPaused}
           </p>
         )}
       </section>

@@ -2,40 +2,42 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { JoinForm } from "@/components/join-form";
+import { getDictionary } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Join EPIC",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary();
+  return { title: dict.auth.join.metaTitle };
+}
 
-export default function JoinPage() {
+export default async function JoinPage() {
+  const dict = await getDictionary();
+  const t = dict.auth.join;
+
   return (
     <>
       <SiteHeader />
       <main className="mx-auto grid max-w-6xl flex-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:pt-8">
           <h1 className="font-display text-4xl font-extrabold leading-tight text-ink sm:text-5xl">
-            Pull up a chair.
+            {t.title}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            EPIC is a free community for everyone who works in and around funeral
-            service. No title, employer, or career status makes anyone more
-            important than anyone else.
+            {t.body}
           </p>
           <ul className="mt-6 space-y-3 text-sm font-semibold text-ink-soft">
-            <li className="rounded-xl bg-white/70 p-3 ring-1 ring-line">
-              Free to join, with no paywall for ordinary participation.
-            </li>
-            <li className="rounded-xl bg-white/70 p-3 ring-1 ring-line">
-              No vendor advertising, solicitation, or sponsored feed placements.
-            </li>
-            <li className="rounded-xl bg-white/70 p-3 ring-1 ring-line">
-              Non-political, non-lobbying, and serious about member privacy.
-            </li>
+            {t.benefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="rounded-xl bg-white/70 p-3 ring-1 ring-line"
+              >
+                {benefit}
+              </li>
+            ))}
           </ul>
           <p className="mt-6 text-sm text-ink-soft">
-            Already a member?{" "}
+            {t.alreadyMember}{" "}
             <Link href="/login" className="font-bold underline">
-              Sign in
+              {t.signIn}
             </Link>
             .
           </p>

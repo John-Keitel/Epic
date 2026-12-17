@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { MemberCard } from "@/components/member-card";
 import { requireViewer } from "@/lib/auth";
+import { getDictionary } from "@/lib/i18n/server";
 import { searchTerm } from "@/lib/queries";
 import type { DirectoryProfile } from "@/lib/types";
 
@@ -13,6 +14,8 @@ export default async function MembersPage({
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   const { supabase } = await requireViewer();
+  const dict = await getDictionary();
+  const t = dict.members;
   const params = await searchParams;
   const q = searchTerm(params.q);
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
@@ -38,38 +41,33 @@ export default async function MembersPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl font-extrabold text-ink">Members</h1>
-        <p className="mt-1 max-w-2xl text-ink-soft">
-          Find your people. Every role in funeral service is welcome here, from
-          the front office to the crematory and everywhere between.
-        </p>
+        <h1 className="font-display text-3xl font-extrabold text-ink">{t.title}</h1>
+        <p className="mt-1 max-w-2xl text-ink-soft">{t.subtitle}</p>
       </header>
 
       <form className="card flex gap-2 p-3" action="/members">
         <label htmlFor="member-search" className="sr-only">
-          Search members
+          {t.searchLabel}
         </label>
         <input
           id="member-search"
           name="q"
           defaultValue={q}
-          placeholder="Search by name or handle"
+          placeholder={t.searchPlaceholder}
           className="field"
         />
         <button type="submit" className="btn btn-primary btn-sm shrink-0">
           <Search className="h-4 w-4" aria-hidden />
-          Search
+          {t.search}
         </button>
       </form>
 
       {members.length === 0 ? (
         <div className="card p-8 text-center">
           <h2 className="font-display text-2xl font-bold text-ink">
-            No members found
+            {t.emptyTitle}
           </h2>
-          <p className="mt-1 text-ink-soft">
-            Try a different name, or invite a colleague to join EPIC.
-          </p>
+          <p className="mt-1 text-ink-soft">{t.emptyBody}</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -79,13 +77,13 @@ export default async function MembersPage({
         </div>
       )}
 
-      <nav className="flex items-center justify-between gap-3" aria-label="Member pages">
+      <nav className="flex items-center justify-between gap-3" aria-label={t.pagesLabel}>
         {page > 1 ? (
           <Link
             href={`/members?page=${page - 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className="btn btn-secondary btn-sm"
           >
-            Previous
+            {t.previous}
           </Link>
         ) : (
           <span />
@@ -95,7 +93,7 @@ export default async function MembersPage({
             href={`/members?page=${page + 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
             className="btn btn-secondary btn-sm"
           >
-            More members
+            {t.more}
           </Link>
         ) : (
           <span />

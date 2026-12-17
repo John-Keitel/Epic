@@ -15,49 +15,40 @@ import { Confetti } from "@/components/confetti";
 import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { getViewer } from "@/lib/auth";
+import { getDictionary } from "@/lib/i18n/server";
+import { fill } from "@/lib/i18n/format";
 
 const SPACES = [
   {
     icon: Armchair,
     slug: "front-porch",
-    name: "The Front Porch",
-    description:
-      "Introduce yourself, share a photo, or tell us how your week is going.",
     members: ["Jasmine R.", "Marco T.", "Leah M.", "Dee W."],
     color: "bg-sky",
-    excerpt:
-      "New here! Excited to find a place where people just get it.",
     excerptAuthor: "Jasmine R.",
     reactions: [24, 7, 5],
   },
   {
     icon: HeartHandshake,
     slug: "ive-been-there",
-    name: "I've Been There",
-    description:
-      "Ask for advice from someone who truly understands.",
     members: ["Marco T.", "Ana P.", "Chris B.", "Sam K."],
     color: "bg-coral",
-    excerpt:
-      "How do you set boundaries without the guilt? Having a tough time saying no lately.",
     excerptAuthor: "Marco T.",
     reactions: [31, 12, 8],
   },
   {
     icon: Coffee,
     slug: "break-room",
-    name: "The Break Room",
-    description: "Pets, playlists, hobbies, humor, and life outside funeral service.",
     members: ["Leah M.", "Dee W.", "Rob H.", "Nia F."],
     color: "bg-sun",
-    excerpt: "Sunday vinyl + coffee = reset. What's on your playlist today?",
     excerptAuthor: "Leah M.",
     reactions: [18, 6, 3],
   },
-];
+] as const;
 
 export default async function LandingPage() {
   const { user } = await getViewer();
+  const dict = await getDictionary();
+  const t = dict.landing;
 
   return (
     <>
@@ -68,7 +59,7 @@ export default async function LandingPage() {
           <div className="absolute inset-y-0 right-0 w-full sm:w-[65%]">
             <Image
               src="/community-banner.jpg"
-              alt="EPIC community members laughing together around picnic tables at an outdoor gathering"
+              alt={t.subtitle}
               width={2400}
               height={1340}
               className="h-full w-full object-cover object-center"
@@ -81,17 +72,16 @@ export default async function LandingPage() {
             <div className="max-w-xl">
               <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-teal ring-1 ring-line">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                Free. Independent. For everyone in funeral service.
+                {t.pill}
               </p>
               <h1 className="mt-4 font-display text-5xl font-extrabold leading-[0.95] text-ink sm:text-6xl lg:text-7xl">
-                Welcome to EPIC
+                {t.title}
               </h1>
               <p className="mt-4 font-display text-2xl font-semibold leading-snug text-ink sm:text-3xl">
-                The Funeral Community Where Everyone Belongs
+                {t.subtitle}
               </p>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-                No membership fees. No sales pitches. No titles required. Just
-                people who understand the work, the life, and one another.
+                {t.body}
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
@@ -99,28 +89,28 @@ export default async function LandingPage() {
                   href={user ? "/home" : "/join"}
                   className="btn btn-primary text-base"
                 >
-                  {user ? "Open the community" : "Come Sit With Us"}
+                  {user ? t.openCommunity : t.comeSit}
                 </Link>
                 <Link
                   href={user ? "/spaces" : "/login"}
                   className="btn btn-secondary text-base"
                 >
-                  {user ? "Browse spaces" : "See What's Happening"}
+                  {user ? t.browseSpaces : t.seeWhatsHappening}
                 </Link>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-teal" aria-hidden />
-                  Private to members
+                  {t.badges.private}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-teal" aria-hidden />
-                  Every role welcome
+                  {t.badges.roles}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <HeartHandshake className="h-4 w-4 text-teal" aria-hidden />
-                  No ads, ever
+                  {t.badges.noAds}
                 </span>
               </div>
             </div>
@@ -131,23 +121,22 @@ export default async function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display text-3xl font-extrabold text-ink">
-                Come On In <Confetti />
+                {t.community.title} <Confetti />
               </h2>
-              <p className="mt-1 text-ink-soft">
-                A few of the rooms waiting for you inside.
-              </p>
+              <p className="mt-1 text-ink-soft">{t.community.subtitle}</p>
             </div>
             <Link href="/spaces" className="btn btn-secondary btn-sm">
-              Browse all spaces
+              {t.community.browseAll}
             </Link>
           </div>
 
           <div className="mt-5 grid gap-5 md:grid-cols-3">
             {SPACES.map((space) => {
               const Icon = space.icon;
+              const copy = t.community.spaces[space.slug];
               return (
                 <Link
-                  key={space.name}
+                  key={space.slug}
                   href={`/spaces/${space.slug}`}
                   className="card group flex flex-col p-4 transition hover:border-teal/60 hover:shadow-md"
                 >
@@ -159,10 +148,10 @@ export default async function LandingPage() {
                     </span>
                     <div>
                       <h3 className="font-display text-xl font-bold text-ink group-hover:text-coral">
-                        {space.name}
+                        {copy.name}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                        {space.description}
+                        {copy.description}
                       </p>
                     </div>
                   </div>
@@ -183,21 +172,27 @@ export default async function LandingPage() {
                         {space.excerptAuthor}
                       </span>
                       <span className="ml-auto text-[11px] font-semibold text-ink-soft/70">
-                        2h
+                        {fill(dict.time.hours, { count: 2 })}
                       </span>
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                      {space.excerpt}
+                      {copy.excerpt}
                     </p>
                     <div className="mt-2 flex gap-4 text-xs font-bold text-ink-soft">
-                      <span aria-label="Hearts">♥ {space.reactions[0]}</span>
-                      <span aria-label="Replies">◍ {space.reactions[1]}</span>
-                      <span aria-label="Claps">✦ {space.reactions[2]}</span>
+                      <span aria-label={t.community.reactions.hearts}>
+                        ♥ {space.reactions[0]}
+                      </span>
+                      <span aria-label={t.community.reactions.replies}>
+                        ◍ {space.reactions[1]}
+                      </span>
+                      <span aria-label={t.community.reactions.claps}>
+                        ✦ {space.reactions[2]}
+                      </span>
                     </div>
                   </div>
 
                   <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-coral">
-                    Visit {space.name}
+                    {fill(t.community.visit, { name: copy.name })}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </span>
                 </Link>
@@ -212,24 +207,21 @@ export default async function LandingPage() {
         >
           <div id="stories" className="card flex flex-col justify-center gap-3 p-6 sm:p-8">
             <h2 className="font-display text-3xl font-extrabold text-ink">
-              Real people. Real stories. Real support.
+              {t.stories.title}
             </h2>
             <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">
-              EPIC is built for the whole profession — funeral directors,
-              embalmers, arrangers, crematory and removal staff, students, and
-              the people behind the scenes. Your title doesn&apos;t make you more
-              important here. You belong.
+              {t.stories.body}
             </p>
             <div>
               <Link href="/join" className="btn btn-primary">
-                Join the community
+                {t.stories.join}
               </Link>
             </div>
           </div>
 
           <aside className="card p-5">
             <h2 className="font-display text-xl font-bold text-ink">
-              Happening this week
+              {t.gatherings.title}
             </h2>
             <ul className="mt-4 space-y-4">
               <li className="flex gap-3">
@@ -237,9 +229,9 @@ export default async function LandingPage() {
                   <Coffee className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="font-bold text-ink">Virtual Coffee — Wednesday, 7 PM</p>
+                  <p className="font-bold text-ink">{t.gatherings.coffeeTitle}</p>
                   <p className="text-sm text-ink-soft">
-                    Grab a mug and join the conversation.
+                    {t.gatherings.coffeeBody}
                   </p>
                 </div>
               </li>
@@ -248,15 +240,15 @@ export default async function LandingPage() {
                   <CalendarDays className="h-5 w-5" aria-hidden />
                 </span>
                 <div>
-                  <p className="font-bold text-ink">Friday Joy Check-In</p>
+                  <p className="font-bold text-ink">{t.gatherings.joyTitle}</p>
                   <p className="text-sm text-ink-soft">
-                    Share a win, a smile, or something good from your week.
+                    {t.gatherings.joyBody}
                   </p>
                 </div>
               </li>
             </ul>
             <Link href="/guidelines" className="btn btn-secondary btn-sm mt-5 w-full">
-              Read the guidelines
+              {t.gatherings.guidelines}
             </Link>
           </aside>
         </section>
@@ -266,23 +258,22 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-ink-soft sm:flex-row sm:px-6">
           <Logo />
           <p className="max-w-md text-center sm:text-right">
-            The Funeral Community Where Everyone Belongs. Free, independent, and
-            built with care for the people who do this work.
+            {t.footer.tagline}
           </p>
           <nav className="flex gap-4 font-bold">
             <Link href="/guidelines" className="hover:text-coral">
-              Guidelines
+              {t.footer.guidelines}
             </Link>
             <Link href="/help" className="hover:text-coral">
-              Help
+              {t.footer.help}
             </Link>
             {user ? (
               <Link href="/home" className="hover:text-coral">
-                Community
+                {t.footer.community}
               </Link>
             ) : (
               <Link href="/login" className="hover:text-coral">
-                Sign in
+                {t.footer.signIn}
               </Link>
             )}
           </nav>

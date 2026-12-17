@@ -7,6 +7,9 @@ import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
 import { timeAgo } from "@/lib/format";
+import { localizedRoleTitle } from "@/lib/i18n/content";
+import { fill } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 import { getCommentCounts, getReactionSummaries } from "@/lib/queries";
 import type { DirectoryProfile, Post } from "@/lib/types";
 
@@ -18,6 +21,8 @@ export default async function MemberPage({
   const { handle } = await params;
   const { supabase, user } = await requireViewer();
   if (!user) return null;
+  const { locale, dict } = await getI18n();
+  const t = dict.memberProfile;
 
   const { data: memberRaw } = await supabase
     .from("member_directory")
@@ -61,7 +66,9 @@ export default async function MemberPage({
             </h1>
             <p className="text-sm font-bold text-ink-soft">@{member.handle}</p>
             {member.role_title ? (
-              <p className="mt-1 font-semibold text-ink-soft">{member.role_title}</p>
+              <p className="mt-1 font-semibold text-ink-soft">
+                {localizedRoleTitle(member.role_title, dict)}
+              </p>
             ) : null}
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-ink-soft/80">
               {member.region ? (
@@ -72,7 +79,9 @@ export default async function MemberPage({
               ) : null}
               <span className="inline-flex items-center gap-1">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-                Member since {timeAgo(member.created_at)}
+                {fill(t.memberSince, {
+                  time: timeAgo(member.created_at, dict.time, locale),
+                })}
               </span>
             </p>
           </div>
@@ -86,14 +95,14 @@ export default async function MemberPage({
                   type="submit"
                   className="text-xs font-bold text-ink-soft/70 hover:text-coral-dark"
                 >
-                  Block
+                  {dict.posts.block}
                 </button>
               </form>
               <ReportForm targetType="member" targetId={member.id} />
             </div>
           ) : (
             <Link href="/settings" className="btn btn-secondary btn-sm">
-              Edit profile
+              {t.editProfile}
             </Link>
           )}
         </div>
@@ -107,13 +116,11 @@ export default async function MemberPage({
 
       <section>
         <h2 className="mb-3 font-display text-xl font-bold text-ink">
-          Recent posts
+          {t.recentPosts}
         </h2>
 
         {posts.length === 0 ? (
-          <div className="card p-6 text-sm text-ink-soft">
-            No posts yet. Say hello when you&apos;re ready.
-          </div>
+          <div className="card p-6 text-sm text-ink-soft">{t.noPosts}</div>
         ) : (
           <div className="space-y-4">
             {posts.map((post) => (

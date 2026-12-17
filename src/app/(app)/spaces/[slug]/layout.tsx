@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { SpaceHeader } from "@/components/space-header";
 import { requireViewer } from "@/lib/auth";
+import { getDictionary } from "@/lib/i18n/server";
 import {
   getSpaceBySlug,
   getSpaceMemberCount,
@@ -23,6 +24,7 @@ export default async function SpaceLayout({
 
   const space = await getSpaceBySlug(supabase, slug);
   if (!space) notFound();
+  const dict = await getDictionary();
 
   const [postCount, memberCount, membership] = await Promise.all([
     getSpacePostCount(supabase, space.id),
@@ -37,7 +39,7 @@ export default async function SpaceLayout({
         className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-coral"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        All spaces
+        {dict.space.allSpacesBack}
       </Link>
 
       <SpaceHeader

@@ -3,10 +3,17 @@ import { Check, MessageSquare, Users } from "lucide-react";
 import { SpaceIcon } from "@/components/space-icon";
 import { SpaceTabs } from "@/components/space-tabs";
 import { toggleSpaceMembership } from "@/lib/actions";
-import { spaceGuide, spaceStyle } from "@/lib/spaces";
+import {
+  localizedSpaceDescription,
+  localizedSpaceGuide,
+  localizedSpaceName,
+} from "@/lib/i18n/content";
+import { pluralize } from "@/lib/i18n/format";
+import { getDictionary } from "@/lib/i18n/server";
+import { spaceStyle } from "@/lib/spaces";
 import type { Space } from "@/lib/types";
 
-export function SpaceHeader({
+export async function SpaceHeader({
   space,
   joined,
   membershipAvailable,
@@ -21,8 +28,16 @@ export function SpaceHeader({
   postCount: number;
   canJoin: boolean;
 }) {
+  const dict = await getDictionary();
+  const t = dict.space;
   const style = spaceStyle(space.slug);
-  const guide = spaceGuide(space.slug);
+  const guide = localizedSpaceGuide(space.slug, dict);
+  const name = localizedSpaceName(space.slug, space.name, dict);
+  const description = localizedSpaceDescription(
+    space.slug,
+    space.description,
+    dict,
+  );
 
   return (
     <section className="card overflow-hidden">
@@ -39,21 +54,21 @@ export function SpaceHeader({
               {guide.tagline}
             </p>
             <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
-              {space.name}
+              {name}
             </h1>
             <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-              {space.description}
+              {description}
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-ink-soft">
               <span className="inline-flex items-center gap-1.5">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-                {postCount} {postCount === 1 ? "post" : "posts"}
+                {postCount} {pluralize(postCount, dict.common.posts)}
               </span>
               {memberCount !== null ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" aria-hidden />
-                  {memberCount} {memberCount === 1 ? "member" : "members"}
+                  {memberCount} {pluralize(memberCount, dict.common.members)}
                 </span>
               ) : null}
             </div>
@@ -67,23 +82,23 @@ export function SpaceHeader({
                 <input type="hidden" name="joined" value={joined ? "true" : "false"} />
                 <button
                   type="submit"
-                  title={joined ? "Leave this space" : "Join this space"}
+                  title={joined ? t.leaveTitle : t.joinTitle}
                   className={`btn btn-sm ${joined ? "btn-secondary" : "btn-primary"}`}
                 >
                   {joined ? (
                     <>
                       <Check className="h-4 w-4" aria-hidden />
-                      Joined
+                      {t.joined}
                     </>
                   ) : (
-                    "Join space"
+                    t.join
                   )}
                 </button>
               </form>
             ) : null}
             {!membershipAvailable ? (
               <Link href={`/spaces/${space.slug}`} className="btn btn-primary btn-sm">
-                Read the feed
+                {t.readFeed}
               </Link>
             ) : null}
           </div>
