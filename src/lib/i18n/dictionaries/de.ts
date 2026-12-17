@@ -61,6 +61,7 @@ const de: Dictionary = {
     home: "Startseite",
     spaces: "Räume",
     members: "Mitglieder",
+    gatherings: "Treffen",
     notifications: "Benachrichtigungen",
     alerts: "Hinweise",
     settings: "Einstellungen",
@@ -124,7 +125,9 @@ const de: Dictionary = {
       join: "Der Gemeinschaft beitreten",
     },
     gatherings: {
-      title: "Diese Woche",
+      title: "Kommende Veranstaltungen",
+      empty: "Keine kommenden Veranstaltungen",
+      viewAll: "Alle Treffen ansehen",
       coffeeTitle: "Virtueller Kaffee — Mittwoch, 19 Uhr",
       coffeeBody: "Schnapp dir eine Tasse und mach mit.",
       joyTitle: "Freitags-Freudentreff",
@@ -554,6 +557,35 @@ const de: Dictionary = {
     previous: "Zurück",
     more: "Weitere Mitglieder",
   },
+  gatherings: {
+    title: "Treffen",
+    subtitle:
+      "Kommt zusammen, online oder persönlich. Plane eine kommende Veranstaltung, und sie erscheint auf der Startseite.",
+    formTitle: "Treffen planen",
+    titleLabel: "Titel der Veranstaltung",
+    titlePlaceholder: "Virtueller Kaffee, Freitags-Freudentreff…",
+    whenLabel: "Datum und Uhrzeit",
+    locationLabel: "Ort oder Link",
+    locationPlaceholder: "Online oder Stadt und Ort",
+    detailsLabel: "Details",
+    detailsPlaceholder: "Was sollten Mitglieder wissen, bevor sie teilnehmen?",
+    optional: "(optional)",
+    submit: "Treffen planen",
+    submitting: "Wird geplant…",
+    upcomingTitle: "Kommende Treffen",
+    pastTitle: "Vergangene Treffen",
+    emptyTitle: "Keine kommenden Veranstaltungen",
+    emptyBody:
+      "Plane das erste Treffen, damit die Gemeinschaft weiß, was als Nächstes kommt.",
+    paused:
+      "Das Planen ist pausiert, während dein Mitgliedsstatus geprüft wird.",
+    host: "Geleitet von {name}",
+    deleteConfirm:
+      "Dieses Treffen löschen? Das kann nicht rückgängig gemacht werden.",
+    deleting: "Wird gelöscht…",
+    delete: "Löschen",
+    past: "Vergangen",
+  },
   memberProfile: {
     memberSince: "Mitglied seit {time}",
     editProfile: "Profil bearbeiten",
@@ -783,6 +815,17 @@ const de: Dictionary = {
     profileUpdated: "Profil aktualisiert.",
     accountDeleteFailed:
       "Wir konnten dein Konto nicht löschen. Bitte versuche es erneut.",
+    gatheringTitleRequired: "Gib einen Titel für das Treffen an.",
+    gatheringTitleTooLong: "Titel von Treffen sind auf 120 Zeichen begrenzt.",
+    gatheringDateRequired: "Wähle ein Datum und eine Uhrzeit für das Treffen.",
+    gatheringDatePast: "Wähle ein Datum und eine Uhrzeit in der Zukunft.",
+    gatheringDetailsTooLong: "Details sind auf 2.000 Zeichen begrenzt.",
+    gatheringLocationTooLong: "Orte sind auf 120 Zeichen begrenzt.",
+    gatheringNotFound: "Dieses Treffen konnte nicht gefunden werden.",
+    gatheringSaveFailed:
+      "Wir konnten dieses Treffen nicht planen. Bitte versuche es erneut.",
+    gatheringDeleteFailed:
+      "Wir konnten dieses Treffen nicht löschen. Bitte versuche es erneut.",
   },
   authErrors: {
     accountExists:

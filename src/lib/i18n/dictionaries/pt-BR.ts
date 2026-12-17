@@ -61,6 +61,7 @@ const ptBR: Dictionary = {
     home: "Início",
     spaces: "Espaços",
     members: "Membros",
+    gatherings: "Encontros",
     notifications: "Notificações",
     alerts: "Avisos",
     settings: "Configurações",
@@ -124,7 +125,9 @@ const ptBR: Dictionary = {
       join: "Participar da comunidade",
     },
     gatherings: {
-      title: "Acontecendo esta semana",
+      title: "Próximos eventos",
+      empty: "Nenhum próximo evento",
+      viewAll: "Ver todos os encontros",
       coffeeTitle: "Café virtual — quarta-feira, 19h",
       coffeeBody: "Pegue sua caneca e entre na conversa.",
       joyTitle: "Check-in de alegria de sexta-feira",
@@ -548,6 +551,34 @@ const ptBR: Dictionary = {
     previous: "Anterior",
     more: "Mais membros",
   },
+  gatherings: {
+    title: "Encontros",
+    subtitle:
+      "Reúna-se, on-line ou pessoalmente. Agende um próximo evento e ele aparecerá na página inicial.",
+    formTitle: "Agendar um encontro",
+    titleLabel: "Título do evento",
+    titlePlaceholder: "Café virtual, check-in de alegria de sexta-feira…",
+    whenLabel: "Data e hora",
+    locationLabel: "Local ou link",
+    locationPlaceholder: "On-line, ou uma cidade e local",
+    detailsLabel: "Detalhes",
+    detailsPlaceholder: "O que os membros devem saber antes de participar?",
+    optional: "(opcional)",
+    submit: "Agendar encontro",
+    submitting: "Agendando…",
+    upcomingTitle: "Próximos encontros",
+    pastTitle: "Encontros anteriores",
+    emptyTitle: "Nenhum próximo evento",
+    emptyBody:
+      "Agende o primeiro encontro para a comunidade saber o que vem a seguir.",
+    paused:
+      "O agendamento está pausado enquanto sua associação é revisada.",
+    host: "Organizado por {name}",
+    deleteConfirm: "Excluir este encontro? Isso não pode ser desfeito.",
+    deleting: "Excluindo…",
+    delete: "Excluir",
+    past: "Passado",
+  },
   memberProfile: {
     memberSince: "Membro desde {time}",
     editProfile: "Editar perfil",
@@ -776,6 +807,18 @@ const ptBR: Dictionary = {
     profileUpdated: "Perfil atualizado.",
     accountDeleteFailed:
       "Não conseguimos excluir sua conta. Tente novamente.",
+    gatheringTitleRequired: "Adicione um título para o encontro.",
+    gatheringTitleTooLong:
+      "Os títulos dos encontros são limitados a 120 caracteres.",
+    gatheringDateRequired: "Escolha uma data e hora para o encontro.",
+    gatheringDatePast: "Escolha uma data e hora futuras.",
+    gatheringDetailsTooLong: "Os detalhes são limitados a 2.000 caracteres.",
+    gatheringLocationTooLong: "Os locais são limitados a 120 caracteres.",
+    gatheringNotFound: "Esse encontro não foi encontrado.",
+    gatheringSaveFailed:
+      "Não conseguimos agendar esse encontro. Tente novamente.",
+    gatheringDeleteFailed:
+      "Não conseguimos excluir esse encontro. Tente novamente.",
   },
   authErrors: {
     accountExists:

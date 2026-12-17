@@ -1,11 +1,11 @@
 export const locales = [
   "en",
   "es",
+  "pt-BR",
   "de",
   "fr",
   "ja",
   "zh-CN",
-  "pt-BR",
 ] as const;
 
 export type Locale = (typeof locales)[number];
@@ -21,7 +21,7 @@ export const localeLabels: Record<Locale, string> = {
   fr: "Français",
   ja: "日本語",
   "zh-CN": "简体中文",
-  "pt-BR": "Português (Brasil)",
+  "pt-BR": "Português",
 };
 
 export function isLocale(value: string | null | undefined): value is Locale {

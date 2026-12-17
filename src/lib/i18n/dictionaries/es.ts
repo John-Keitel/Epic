@@ -61,6 +61,7 @@ const es: Dictionary = {
     home: "Inicio",
     spaces: "Espacios",
     members: "Miembros",
+    gatherings: "Encuentros",
     notifications: "Notificaciones",
     alerts: "Alertas",
     settings: "Configuración",
@@ -124,7 +125,9 @@ const es: Dictionary = {
       join: "Únete a la comunidad",
     },
     gatherings: {
-      title: "Esta semana",
+      title: "Próximos eventos",
+      empty: "No hay próximos eventos",
+      viewAll: "Ver todos los encuentros",
       coffeeTitle: "Café virtual — miércoles, 7 p. m.",
       coffeeBody: "Toma una taza y únete a la conversación.",
       joyTitle: "Encuentro de alegría del viernes",
@@ -551,6 +554,33 @@ const es: Dictionary = {
     previous: "Anteriores",
     more: "Más miembros",
   },
+  gatherings: {
+    title: "Encuentros",
+    subtitle:
+      "Reúnanse, en línea o en persona. Programa un próximo evento y aparecerá en la página de inicio.",
+    formTitle: "Programar un encuentro",
+    titleLabel: "Título del evento",
+    titlePlaceholder: "Café virtual, encuentro de alegría del viernes…",
+    whenLabel: "Fecha y hora",
+    locationLabel: "Ubicación o enlace",
+    locationPlaceholder: "En línea, o una ciudad y lugar",
+    detailsLabel: "Detalles",
+    detailsPlaceholder: "¿Qué deben saber los miembros antes de unirse?",
+    optional: "(opcional)",
+    submit: "Programar encuentro",
+    submitting: "Programando…",
+    upcomingTitle: "Próximos encuentros",
+    pastTitle: "Encuentros pasados",
+    emptyTitle: "No hay próximos eventos",
+    emptyBody:
+      "Programa el primer encuentro para que la comunidad sepa qué viene.",
+    paused: "La programación está en pausa mientras se revisa tu membresía.",
+    host: "Organizado por {name}",
+    deleteConfirm: "¿Eliminar este encuentro? No se puede deshacer.",
+    deleting: "Eliminando…",
+    delete: "Eliminar",
+    past: "Pasado",
+  },
   memberProfile: {
     memberSince: "Miembro desde {time}",
     editProfile: "Editar perfil",
@@ -778,6 +808,20 @@ const es: Dictionary = {
     profileUpdated: "Perfil actualizado.",
     accountDeleteFailed:
       "No pudimos eliminar tu cuenta. Inténtalo de nuevo.",
+    gatheringTitleRequired: "Agrega un título para el encuentro.",
+    gatheringTitleTooLong:
+      "Los títulos de encuentros tienen un máximo de 120 caracteres.",
+    gatheringDateRequired: "Elige una fecha y hora para el encuentro.",
+    gatheringDatePast: "Elige una fecha y hora futura.",
+    gatheringDetailsTooLong:
+      "Los detalles tienen un máximo de 2.000 caracteres.",
+    gatheringLocationTooLong:
+      "Las ubicaciones tienen un máximo de 120 caracteres.",
+    gatheringNotFound: "No se encontró ese encuentro.",
+    gatheringSaveFailed:
+      "No pudimos programar ese encuentro. Inténtalo de nuevo.",
+    gatheringDeleteFailed:
+      "No pudimos eliminar ese encuentro. Inténtalo de nuevo.",
   },
   authErrors: {
     accountExists:

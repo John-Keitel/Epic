@@ -61,6 +61,7 @@ const ja: Dictionary = {
     home: "ホーム",
     spaces: "スペース",
     members: "メンバー",
+    gatherings: "集まり",
     notifications: "通知",
     alerts: "お知らせ",
     settings: "設定",
@@ -123,7 +124,9 @@ const ja: Dictionary = {
       join: "コミュニティに参加する",
     },
     gatherings: {
-      title: "今週の予定",
+      title: "今後のイベント",
+      empty: "今後のイベントはありません",
+      viewAll: "すべての集まりを見る",
       coffeeTitle: "バーチャルコーヒー — 水曜 19時",
       coffeeBody: "マグカップを持って会話に加わりましょう。",
       joyTitle: "金曜の喜びチェックイン",
@@ -549,6 +552,33 @@ const ja: Dictionary = {
     previous: "前へ",
     more: "もっと見る",
   },
+  gatherings: {
+    title: "集まり",
+    subtitle:
+      "オンラインでも対面でも集まりましょう。予定を登録するとランディングページに表示されます。",
+    formTitle: "集まりを予定する",
+    titleLabel: "イベント名",
+    titlePlaceholder: "バーチャルコーヒー、金曜の喜びチェックイン…",
+    whenLabel: "日時",
+    locationLabel: "場所またはリンク",
+    locationPlaceholder: "オンライン、または都市と会場",
+    detailsLabel: "詳細",
+    detailsPlaceholder: "参加前にメンバーに知っておいてほしいことは？",
+    optional: "（任意）",
+    submit: "集まりを予定する",
+    submitting: "予定を登録中…",
+    upcomingTitle: "今後の集まり",
+    pastTitle: "過去の集まり",
+    emptyTitle: "今後のイベントはありません",
+    emptyBody:
+      "最初の集まりを予定して、次に何があるかコミュニティに知らせましょう。",
+    paused: "メンバーシップの確認中は予定の登録が一時停止されています。",
+    host: "主催：{name}",
+    deleteConfirm: "この集まりを削除しますか？元に戻せません。",
+    deleting: "削除中…",
+    delete: "削除",
+    past: "終了",
+  },
   memberProfile: {
     memberSince: "{time}からメンバー",
     editProfile: "プロフィールを編集",
@@ -776,6 +806,17 @@ const ja: Dictionary = {
     profileUpdated: "プロフィールを更新しました。",
     accountDeleteFailed:
       "アカウントを削除できませんでした。もう一度お試しください。",
+    gatheringTitleRequired: "集まりのタイトルを入力してください。",
+    gatheringTitleTooLong: "集まりのタイトルは120文字以内にしてください。",
+    gatheringDateRequired: "集まりの日時を選んでください。",
+    gatheringDatePast: "未来の日時を選んでください。",
+    gatheringDetailsTooLong: "詳細は2,000文字以内にしてください。",
+    gatheringLocationTooLong: "場所は120文字以内にしてください。",
+    gatheringNotFound: "その集まりは見つかりませんでした。",
+    gatheringSaveFailed:
+      "集まりを予定できませんでした。もう一度お試しください。",
+    gatheringDeleteFailed:
+      "集まりを削除できませんでした。もう一度お試しください。",
   },
   authErrors: {
     accountExists:

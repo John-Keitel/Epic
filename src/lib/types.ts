@@ -63,6 +63,19 @@ export interface Post {
   space?: Pick<Space, "slug" | "name"> | null;
 }
 
+export interface Gathering {
+  id: string;
+  author_id: string;
+  title: string;
+  details: string | null;
+  location: string | null;
+  starts_at: string;
+  is_removed: boolean;
+  created_at: string;
+  updated_at: string;
+  author: PostAuthor | null;
+}
+
 export interface Reaction {
   id: string;
   post_id: string;

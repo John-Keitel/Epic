@@ -15,8 +15,9 @@ import { Confetti } from "@/components/confetti";
 import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { getViewer } from "@/lib/auth";
-import { getDictionary } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import { fill } from "@/lib/i18n/format";
+import { gatheringDateTime } from "@/lib/format";
 
 const SPACES = [
   {
@@ -46,9 +47,24 @@ const SPACES = [
 ] as const;
 
 export default async function LandingPage() {
-  const { user } = await getViewer();
-  const dict = await getDictionary();
+  const { supabase, user } = await getViewer();
+  const { locale, dict } = await getI18n();
   const t = dict.landing;
+
+  const { data: upcomingRaw } = await supabase
+    .from("gatherings")
+    .select("id, title, location, starts_at")
+    .eq("is_removed", false)
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at", { ascending: true })
+    .limit(5);
+
+  const upcoming = (upcomingRaw ?? []) as {
+    id: string;
+    title: string;
+    location: string | null;
+    starts_at: string;
+  }[];
 
   return (
     <>
@@ -223,31 +239,35 @@ export default async function LandingPage() {
             <h2 className="font-display text-xl font-bold text-ink">
               {t.gatherings.title}
             </h2>
-            <ul className="mt-4 space-y-4">
-              <li className="flex gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
-                  <Coffee className="h-5 w-5" aria-hidden />
-                </span>
-                <div>
-                  <p className="font-bold text-ink">{t.gatherings.coffeeTitle}</p>
-                  <p className="text-sm text-ink-soft">
-                    {t.gatherings.coffeeBody}
-                  </p>
-                </div>
-              </li>
-              <li className="flex gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sun/20 text-ink">
-                  <CalendarDays className="h-5 w-5" aria-hidden />
-                </span>
-                <div>
-                  <p className="font-bold text-ink">{t.gatherings.joyTitle}</p>
-                  <p className="text-sm text-ink-soft">
-                    {t.gatherings.joyBody}
-                  </p>
-                </div>
-              </li>
-            </ul>
-            <Link href="/guidelines" className="btn btn-secondary btn-sm mt-5 w-full">
+            {upcoming.length === 0 ? (
+              <p className="mt-4 rounded-xl border border-dashed border-line bg-cream/60 p-4 text-sm font-semibold text-ink-soft">
+                {t.gatherings.empty}
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-4">
+                {upcoming.map((gathering) => (
+                  <li key={gathering.id} className="flex gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal">
+                      <CalendarDays className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-ink">{gathering.title}</p>
+                      <p className="text-sm text-ink-soft">
+                        {gatheringDateTime(gathering.starts_at, locale)}
+                        {gathering.location ? ` · ${gathering.location}` : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href={user ? "/gatherings" : "/login"}
+              className="btn btn-primary btn-sm mt-5 w-full"
+            >
+              {t.gatherings.viewAll}
+            </Link>
+            <Link href="/guidelines" className="btn btn-secondary btn-sm mt-2 w-full">
               {t.gatherings.guidelines}
             </Link>
           </aside>

@@ -61,6 +61,7 @@ const fr: Dictionary = {
     home: "Accueil",
     spaces: "Espaces",
     members: "Membres",
+    gatherings: "Rencontres",
     notifications: "Notifications",
     alerts: "Alertes",
     settings: "Paramètres",
@@ -124,7 +125,9 @@ const fr: Dictionary = {
       join: "Rejoindre la communauté",
     },
     gatherings: {
-      title: "Cette semaine",
+      title: "Événements à venir",
+      empty: "Aucun événement à venir",
+      viewAll: "Voir toutes les rencontres",
       coffeeTitle: "Café virtuel — mercredi, 19 h",
       coffeeBody: "Prends une tasse et joins-toi à la conversation.",
       joyTitle: "Point joie du vendredi",
@@ -554,6 +557,34 @@ const fr: Dictionary = {
     previous: "Précédent",
     more: "Plus de membres",
   },
+  gatherings: {
+    title: "Rencontres",
+    subtitle:
+      "Retrouvons-nous, en ligne ou en personne. Planifie un événement à venir et il apparaîtra sur la page d'accueil.",
+    formTitle: "Planifier une rencontre",
+    titleLabel: "Titre de l'événement",
+    titlePlaceholder: "Café virtuel, point joie du vendredi…",
+    whenLabel: "Date et heure",
+    locationLabel: "Lieu ou lien",
+    locationPlaceholder: "En ligne, ou une ville et un lieu",
+    detailsLabel: "Détails",
+    detailsPlaceholder: "Que doivent savoir les membres avant de participer ?",
+    optional: "(facultatif)",
+    submit: "Planifier la rencontre",
+    submitting: "Planification…",
+    upcomingTitle: "Rencontres à venir",
+    pastTitle: "Rencontres passées",
+    emptyTitle: "Aucun événement à venir",
+    emptyBody:
+      "Planifie la première rencontre pour que la communauté sache ce qui arrive.",
+    paused:
+      "La planification est en pause pendant la vérification de ton adhésion.",
+    host: "Organisé par {name}",
+    deleteConfirm: "Supprimer cette rencontre ? Cette action est irréversible.",
+    deleting: "Suppression…",
+    delete: "Supprimer",
+    past: "Passé",
+  },
   memberProfile: {
     memberSince: "Membre depuis {time}",
     editProfile: "Modifier le profil",
@@ -782,6 +813,18 @@ const fr: Dictionary = {
     profileUpdated: "Profil mis à jour.",
     accountDeleteFailed:
       "Nous n'avons pas pu supprimer ton compte. Réessaie.",
+    gatheringTitleRequired: "Ajoute un titre pour la rencontre.",
+    gatheringTitleTooLong:
+      "Les titres des rencontres sont limités à 120 caractères.",
+    gatheringDateRequired: "Choisis une date et une heure pour la rencontre.",
+    gatheringDatePast: "Choisis une date et une heure futures.",
+    gatheringDetailsTooLong: "Les détails sont limités à 2 000 caractères.",
+    gatheringLocationTooLong: "Les lieux sont limités à 120 caractères.",
+    gatheringNotFound: "Cette rencontre est introuvable.",
+    gatheringSaveFailed:
+      "Nous n'avons pas pu planifier cette rencontre. Réessaie.",
+    gatheringDeleteFailed:
+      "Nous n'avons pas pu supprimer cette rencontre. Réessaie.",
   },
   authErrors: {
     accountExists:

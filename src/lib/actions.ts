@@ -113,6 +113,90 @@ export async function createPost(
   redirect(`/posts/${postId}`);
 }
 
+export async function createGathering(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const a = (await getDictionary()).actions;
+
+  try {
+    const { supabase, user } = await requireActingMember();
+    const title = String(formData.get("title") ?? "").trim();
+    const details = String(formData.get("details") ?? "").trim();
+    const location = String(formData.get("location") ?? "").trim();
+    const startsAtRaw = String(formData.get("starts_at") ?? "");
+    const startsAt = startsAtRaw ? new Date(startsAtRaw) : null;
+
+    if (!title) return { error: a.gatheringTitleRequired };
+    if (title.length > 120) return { error: a.gatheringTitleTooLong };
+    if (!startsAt || Number.isNaN(startsAt.getTime())) {
+      return { error: a.gatheringDateRequired };
+    }
+    if (startsAt.getTime() <= Date.now()) {
+      return { error: a.gatheringDatePast };
+    }
+    if (details.length > 2000) return { error: a.gatheringDetailsTooLong };
+    if (location.length > 120) return { error: a.gatheringLocationTooLong };
+
+    const { error } = await supabase.from("gatherings").insert({
+      author_id: user.id,
+      title,
+      details: details || null,
+      location: location || null,
+      starts_at: startsAt.toISOString(),
+    });
+
+    if (error) return { error: a.gatheringSaveFailed };
+  } catch (error) {
+    return { error: message(error, a.genericError) };
+  }
+
+  revalidatePath("/gatherings");
+  revalidatePath("/");
+  redirect("/gatherings");
+}
+
+export async function deleteGathering(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const a = (await getDictionary()).actions;
+
+  try {
+    const { supabase, user, profile } = await requireMember();
+    const gatheringId = String(formData.get("gathering_id") ?? "");
+    if (!gatheringId) return { error: a.gatheringNotFound };
+
+    const { data: gathering } = await supabase
+      .from("gatherings")
+      .select("id, author_id")
+      .eq("id", gatheringId)
+      .maybeSingle();
+
+    if (!gathering) return { error: a.gatheringNotFound };
+
+    const isStaff =
+      profile.community_role === "moderator" ||
+      profile.community_role === "admin";
+    if (gathering.author_id !== user.id && !isStaff) {
+      return { error: a.gatheringNotFound };
+    }
+
+    const { error } = await supabase
+      .from("gatherings")
+      .delete()
+      .eq("id", gatheringId);
+
+    if (error) return { error: a.gatheringDeleteFailed };
+  } catch (error) {
+    return { error: message(error, a.genericError) };
+  }
+
+  revalidatePath("/gatherings");
+  revalidatePath("/");
+  return null;
+}
+
 export async function deletePost(
   _prev: ActionResult,
   formData: FormData,

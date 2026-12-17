@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  CalendarDays,
   Coffee,
   Home,
   Settings,
@@ -18,6 +19,7 @@ const DESKTOP = [
   { href: "/home", labelKey: "home", icon: Home },
   { href: "/spaces", labelKey: "spaces", icon: Compass },
   { href: "/members", labelKey: "members", icon: Users },
+  { href: "/gatherings", labelKey: "gatherings", icon: CalendarDays },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/settings", labelKey: "settings", icon: Settings },
 ] as const;
@@ -26,6 +28,7 @@ const MOBILE = [
   { href: "/home", labelKey: "home", icon: Home },
   { href: "/spaces", labelKey: "spaces", icon: Compass },
   { href: "/members", labelKey: "members", icon: Users },
+  { href: "/gatherings", labelKey: "gatherings", icon: CalendarDays },
   { href: "/notifications", labelKey: "alerts", icon: Bell },
   { href: "/settings", labelKey: "me", icon: Settings },
 ] as const;
@@ -90,7 +93,7 @@ export function AppNav({
 
       <nav
         aria-label={dict.nav.mainLabel}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-cream/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-cream/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         {MOBILE.map(({ href, labelKey, icon: Icon }) => (
           <Link

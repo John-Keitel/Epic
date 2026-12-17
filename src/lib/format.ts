@@ -26,6 +26,17 @@ export function timeAgo(
   });
 }
 
+export function gatheringDateTime(input: string | Date, locale: Locale = "en") {
+  const date = typeof input === "string" ? new Date(input) : input;
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export function daysAgoISO(days: number) {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
