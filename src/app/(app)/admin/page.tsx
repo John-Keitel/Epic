@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ShieldCheck, Users, MessageSquare, FileWarning, ArrowUpRight } from "lucide-react";
+import { PostImages } from "@/components/post-images";
 import { moderationAction, resolveReport } from "@/lib/actions";
 import { requireStaff } from "@/lib/auth";
 import { daysAgoISO, timeAgo } from "@/lib/format";
+import { getImageUrlMap, resolveImageUrls } from "@/lib/image-urls";
 import { localizedReportReason } from "@/lib/i18n/content";
 import { fill } from "@/lib/i18n/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -72,15 +74,15 @@ export default async function AdminPage() {
     postIds.length
       ? supabase
           .from("posts")
-          .select("id, title, body, author_id, is_removed")
+          .select("id, title, body, image_paths, author_id, is_removed")
           .in("id", postIds)
-      : Promise.resolve({ data: [] as { id: string; title: string | null; body: string; author_id: string; is_removed: boolean }[] }),
+      : Promise.resolve({ data: [] as { id: string; title: string | null; body: string; image_paths: string[]; author_id: string; is_removed: boolean }[] }),
     commentIds.length
       ? supabase
           .from("comments")
-          .select("id, post_id, body, author_id, is_removed")
+          .select("id, post_id, body, image_paths, author_id, is_removed")
           .in("id", commentIds)
-      : Promise.resolve({ data: [] as { id: string; post_id: string; body: string; author_id: string; is_removed: boolean }[] }),
+      : Promise.resolve({ data: [] as { id: string; post_id: string; body: string; image_paths: string[]; author_id: string; is_removed: boolean }[] }),
     memberIds.length
       ? supabase
           .from("profiles")
@@ -92,6 +94,10 @@ export default async function AdminPage() {
   const postsById = new Map((targetPosts.data ?? []).map((row) => [row.id, row]));
   const commentsById = new Map((targetComments.data ?? []).map((row) => [row.id, row]));
   const membersById = new Map((targetMembers.data ?? []).map((row) => [row.id, row]));
+  const imageUrlMap = await getImageUrlMap(supabase, [
+    ...(targetPosts.data ?? []).flatMap((row) => row.image_paths ?? []),
+    ...(targetComments.data ?? []).flatMap((row) => row.image_paths ?? []),
+  ]);
 
   const { data: recentMembers } = await supabase
     .from("profiles")
@@ -191,6 +197,10 @@ export default async function AdminPage() {
                           <p className="font-bold text-ink">{post.title}</p>
                         ) : null}
                         <p className="line-clamp-3 whitespace-pre-wrap">{post.body}</p>
+                        <PostImages
+                          urls={resolveImageUrls(post.image_paths, imageUrlMap)}
+                          compact
+                        />
                         <Link
                           href={`/posts/${post.id}`}
                           className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-sky hover:underline"
@@ -201,6 +211,10 @@ export default async function AdminPage() {
                     ) : comment ? (
                       <>
                         <p className="line-clamp-3 whitespace-pre-wrap">{comment.body}</p>
+                        <PostImages
+                          urls={resolveImageUrls(comment.image_paths, imageUrlMap)}
+                          compact
+                        />
                         <Link
                           href={`/posts/${comment.post_id}`}
                           className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-sky hover:underline"

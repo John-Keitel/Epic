@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/components/i18n-provider";
+import { ImagePicker, usePostImages } from "@/components/image-picker";
 import { addComment, type ActionResult } from "@/lib/actions";
 
 function SubmitButton() {
@@ -15,11 +16,37 @@ function SubmitButton() {
   );
 }
 
-export function CommentForm({ postId }: { postId: string }) {
+export function CommentForm({
+  postId,
+  userId,
+}: {
+  postId: string;
+  userId: string;
+}) {
   const { dict } = useI18n();
   const p = dict.posts;
+  const {
+    images,
+    error: imageError,
+    addImages,
+    removeImage,
+    clearImages,
+    uploadImages,
+    cleanupUploads,
+  } = usePostImages(userId);
   const [state, formAction] = useActionState<ActionResult, FormData>(
-    addComment,
+    async (prev, formData) => {
+      const upload = await uploadImages();
+      if (upload.error) return { error: upload.error };
+      formData.set("image_paths", JSON.stringify(upload.paths));
+      const result = await addComment(prev, formData);
+      if (result?.error) {
+        await cleanupUploads(upload.paths);
+        return result;
+      }
+      if (result?.success) clearImages();
+      return result;
+    },
     null,
   );
 
@@ -37,6 +64,12 @@ export function CommentForm({ postId }: { postId: string }) {
         rows={3}
         placeholder={p.commentPlaceholder}
         className="field resize-y"
+      />
+      <ImagePicker
+        images={images}
+        error={imageError}
+        onAdd={addImages}
+        onRemove={removeImage}
       />
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="text-xs text-ink-soft/80">{p.commentNote}</span>

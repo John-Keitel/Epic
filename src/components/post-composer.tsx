@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/components/i18n-provider";
+import { ImagePicker, usePostImages } from "@/components/image-picker";
 import { createPost, type ActionResult } from "@/lib/actions";
 import { fill } from "@/lib/i18n/format";
 
@@ -17,18 +18,35 @@ function SubmitButton() {
 }
 
 export function PostComposer({
+  userId,
   spaceId,
   spaceSlug,
   spaceName,
 }: {
+  userId: string;
   spaceId: string;
   spaceSlug: string;
   spaceName: string;
 }) {
   const { dict } = useI18n();
   const c = dict.composer;
+  const {
+    images,
+    error: imageError,
+    addImages,
+    removeImage,
+    uploadImages,
+    cleanupUploads,
+  } = usePostImages(userId);
   const [state, formAction] = useActionState<ActionResult, FormData>(
-    createPost,
+    async (prev, formData) => {
+      const upload = await uploadImages();
+      if (upload.error) return { error: upload.error };
+      formData.set("image_paths", JSON.stringify(upload.paths));
+      const result = await createPost(prev, formData);
+      if (result?.error) await cleanupUploads(upload.paths);
+      return result;
+    },
     null,
   );
 
@@ -60,6 +78,13 @@ export function PostComposer({
         rows={4}
         placeholder={c.bodyPlaceholder}
         className="field resize-y"
+      />
+
+      <ImagePicker
+        images={images}
+        error={imageError}
+        onAdd={addImages}
+        onRemove={removeImage}
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">

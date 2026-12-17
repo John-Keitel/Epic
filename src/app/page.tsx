@@ -257,7 +257,7 @@ export default async function LandingPage() {
       <footer className="mt-8 border-t border-line bg-cream-deep/60">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-ink-soft sm:flex-row sm:px-6">
           <Logo />
-          <p className="max-w-md text-center sm:text-right">
+          <p className="max-w-md text-center">
             {t.footer.tagline}
           </p>
           <nav className="flex gap-4 font-bold">

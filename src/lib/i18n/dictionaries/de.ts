@@ -10,6 +10,18 @@ const de: Dictionary = {
     label: "Sprache ändern",
     menuLabel: "Sprache wählen",
   },
+  images: {
+    add: "Fotos hinzufügen",
+    hint: "Bis zu 4 Fotos, je 5 MB",
+    remove: "Foto {index} entfernen",
+    attachedAlt: "Angehängtes Foto {index}",
+    errors: {
+      tooMany: "Du kannst bis zu 4 Fotos anhängen.",
+      tooLarge: "Jedes Foto darf höchstens 5 MB groß sein.",
+      type: "Wähle JPG-, PNG-, WebP- oder GIF-Bilder.",
+      uploadFailed: "Das Foto konnte nicht hochgeladen werden. Bitte versuche es erneut.",
+    },
+  },
   common: {
     posts: { one: "Beitrag", other: "Beiträge" },
     members: { one: "Mitglied", other: "Mitglieder" },

@@ -8,6 +8,18 @@ const en = {
     label: "Change language",
     menuLabel: "Choose a language",
   },
+  images: {
+    add: "Add photos",
+    hint: "Up to 4 photos, 5 MB each",
+    remove: "Remove photo {index}",
+    attachedAlt: "Attached photo {index}",
+    errors: {
+      tooMany: "You can attach up to 4 photos.",
+      tooLarge: "Each photo must be 5 MB or smaller.",
+      type: "Choose JPG, PNG, WebP, or GIF images.",
+      uploadFailed: "We couldn't upload that photo. Please try again.",
+    },
+  },
   common: {
     posts: { one: "post", other: "posts" },
     members: { one: "member", other: "members" },

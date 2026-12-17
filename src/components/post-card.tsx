@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DeletePostButton } from "@/components/delete-post-button";
+import { PostImages } from "@/components/post-images";
 import { ReactionBar, type ReactionSummary } from "@/components/reaction-bar";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
@@ -14,12 +15,14 @@ export async function PostCard({
   post,
   reactions,
   commentCount,
+  imageUrls,
   path,
   viewerId,
 }: {
   post: Post;
   reactions: ReactionSummary[];
   commentCount: number;
+  imageUrls: string[];
   path: string;
   viewerId: string;
 }) {
@@ -62,6 +65,7 @@ export async function PostCard({
         <p className="mt-1 whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed text-ink-soft">
           {post.body}
         </p>
+        <PostImages urls={imageUrls} />
       </div>
 
       <footer className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 pt-2">

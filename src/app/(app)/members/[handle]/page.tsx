@@ -6,6 +6,7 @@ import { PostCard } from "@/components/post-card";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
+import { getImageUrlMap, resolveImageUrls } from "@/lib/image-urls";
 import { timeAgo } from "@/lib/format";
 import { localizedRoleTitle } from "@/lib/i18n/content";
 import { fill } from "@/lib/i18n/format";
@@ -39,7 +40,7 @@ export default async function MemberPage({
   const { data: postsRaw } = await supabase
     .from("posts")
     .select(
-      `id, space_id, author_id, title, body, is_removed, created_at, updated_at,
+      `id, space_id, author_id, title, body, image_paths, is_removed, created_at, updated_at,
        author:profiles!posts_author_id_fkey (id, handle, display_name, avatar_url),
        space:spaces (slug, name)`,
     )
@@ -50,9 +51,13 @@ export default async function MemberPage({
 
   const posts = (postsRaw ?? []) as unknown as Post[];
   const postIds = posts.map((post) => post.id);
-  const [reactions, commentCounts] = await Promise.all([
+  const [reactions, commentCounts, imageUrlMap] = await Promise.all([
     getReactionSummaries(supabase, postIds, user.id),
     getCommentCounts(supabase, postIds),
+    getImageUrlMap(
+      supabase,
+      posts.flatMap((post) => post.image_paths ?? []),
+    ),
   ]);
 
   return (
@@ -129,6 +134,7 @@ export default async function MemberPage({
                 post={post}
                 reactions={reactions.get(post.id) ?? []}
                 commentCount={commentCounts.get(post.id) ?? 0}
+                imageUrls={resolveImageUrls(post.image_paths, imageUrlMap)}
                 path={`/members/${member.handle}`}
                 viewerId={user.id}
               />

@@ -55,6 +55,7 @@ export interface Post {
   author_id: string;
   title: string | null;
   body: string;
+  image_paths: string[];
   is_removed: boolean;
   created_at: string;
   updated_at: string;
@@ -74,6 +75,7 @@ export interface Comment {
   post_id: string;
   author_id: string;
   body: string;
+  image_paths: string[];
   is_removed: boolean;
   created_at: string;
   author: PostAuthor | null;

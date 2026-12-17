@@ -4,10 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { CommentForm } from "@/components/comment-form";
 import { DeletePostButton } from "@/components/delete-post-button";
+import { PostImages } from "@/components/post-images";
 import { ReactionBar } from "@/components/reaction-bar";
 import { ReportForm } from "@/components/report-form";
 import { blockMember } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
+import { getImageUrlMap, resolveImageUrls } from "@/lib/image-urls";
 import { timeAgo } from "@/lib/format";
 import { localizedSpaceName } from "@/lib/i18n/content";
 import { fill } from "@/lib/i18n/format";
@@ -29,7 +31,7 @@ export default async function PostPage({
   const { data: postRaw } = await supabase
     .from("posts")
     .select(
-      `id, space_id, author_id, title, body, is_removed, created_at, updated_at,
+      `id, space_id, author_id, title, body, image_paths, is_removed, created_at, updated_at,
        author:profiles!posts_author_id_fkey (id, handle, display_name, avatar_url),
        space:spaces (slug, name)`,
     )
@@ -43,7 +45,7 @@ export default async function PostPage({
   const { data: commentsRaw } = await supabase
     .from("comments")
     .select(
-      `id, post_id, author_id, body, is_removed, created_at,
+      `id, post_id, author_id, body, image_paths, is_removed, created_at,
        author:profiles!comments_author_id_fkey (id, handle, display_name, avatar_url)`,
     )
     .eq("post_id", id)
@@ -51,7 +53,13 @@ export default async function PostPage({
     .order("created_at", { ascending: true });
 
   const comments = (commentsRaw ?? []) as unknown as Comment[];
-  const reactions = await getReactionSummaries(supabase, [post.id], user.id);
+  const [reactions, imageUrlMap] = await Promise.all([
+    getReactionSummaries(supabase, [post.id], user.id),
+    getImageUrlMap(supabase, [
+      ...(post.image_paths ?? []),
+      ...comments.flatMap((comment) => comment.image_paths ?? []),
+    ]),
+  ]);
   const path = `/posts/${post.id}`;
   const author = post.author;
   const spaceName = post.space
@@ -103,6 +111,7 @@ export default async function PostPage({
         <p className="mt-3 whitespace-pre-wrap break-words text-lg leading-relaxed text-ink-soft">
           {post.body}
         </p>
+        <PostImages urls={resolveImageUrls(post.image_paths, imageUrlMap)} />
 
         <footer className="mt-5 flex flex-wrap items-center gap-4 border-t border-line/70 pt-3">
           <ReactionBar
@@ -183,13 +192,17 @@ export default async function PostPage({
                 <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">
                   {comment.body}
                 </p>
+                <PostImages
+                  urls={resolveImageUrls(comment.image_paths, imageUrlMap)}
+                  compact
+                />
               </div>
             </li>
           ))}
         </ol>
 
         {profile.status === "active" ? (
-          <CommentForm postId={post.id} />
+          <CommentForm postId={post.id} userId={user.id} />
         ) : (
           <p className="mt-4 text-sm font-semibold text-ink-soft">
             {p.replyPaused}

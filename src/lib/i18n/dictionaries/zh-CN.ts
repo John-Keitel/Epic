@@ -10,6 +10,18 @@ const zhCN: Dictionary = {
     label: "更改语言",
     menuLabel: "选择语言",
   },
+  images: {
+    add: "添加照片",
+    hint: "最多 4 张照片，每张不超过 5 MB",
+    remove: "移除照片 {index}",
+    attachedAlt: "附加照片 {index}",
+    errors: {
+      tooMany: "最多可附加 4 张照片。",
+      tooLarge: "每张照片不得超过 5 MB。",
+      type: "请选择 JPG、PNG、WebP 或 GIF 图片。",
+      uploadFailed: "照片上传失败，请再试一次。",
+    },
+  },
   common: {
     posts: { one: "篇帖子", other: "篇帖子" },
     members: { one: "位成员", other: "位成员" },

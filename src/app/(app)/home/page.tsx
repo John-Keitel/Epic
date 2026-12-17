@@ -4,6 +4,7 @@ import { PostCard } from "@/components/post-card";
 import { PostComposer } from "@/components/post-composer";
 import { SpaceIcon } from "@/components/space-icon";
 import { requireViewer } from "@/lib/auth";
+import { getImageUrlMap, resolveImageUrls } from "@/lib/image-urls";
 import { localizedSpaceName } from "@/lib/i18n/content";
 import { fill } from "@/lib/i18n/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -13,7 +14,7 @@ import type { Post, Space } from "@/lib/types";
 const PAGE_SIZE = 10;
 
 const POST_SELECT = `
-  id, space_id, author_id, title, body, is_removed, created_at, updated_at,
+  id, space_id, author_id, title, body, image_paths, is_removed, created_at, updated_at,
   author:profiles!posts_author_id_fkey (id, handle, display_name, avatar_url),
   space:spaces (slug, name)
 `;
@@ -52,9 +53,13 @@ export default async function HomePage({
 
   const posts = (postsRaw ?? []) as unknown as Post[];
   const postIds = posts.map((post) => post.id);
-  const [reactions, commentCounts] = await Promise.all([
+  const [reactions, commentCounts, imageUrlMap] = await Promise.all([
     getReactionSummaries(supabase, postIds, user.id),
     getCommentCounts(supabase, postIds),
+    getImageUrlMap(
+      supabase,
+      posts.flatMap((post) => post.image_paths ?? []),
+    ),
   ]);
 
   const firstName = profile.display_name.split(" ")[0];
@@ -93,6 +98,7 @@ export default async function HomePage({
         </div>
       ) : frontPorch ? (
         <PostComposer
+          userId={user.id}
           spaceId={frontPorch.id}
           spaceSlug={frontPorch.slug}
           spaceName={localizedSpaceName(frontPorch.slug, frontPorch.name, dict)}
@@ -115,6 +121,7 @@ export default async function HomePage({
               post={post}
               reactions={reactions.get(post.id) ?? []}
               commentCount={commentCounts.get(post.id) ?? 0}
+              imageUrls={resolveImageUrls(post.image_paths, imageUrlMap)}
               path="/home"
               viewerId={user.id}
             />

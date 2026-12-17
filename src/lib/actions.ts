@@ -5,6 +5,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "@/lib/constants";
 import { getDictionary } from "@/lib/i18n/server";
+import {
+  IMAGE_BUCKET,
+  parseImagePaths,
+  removeStoredImages,
+} from "@/lib/post-images";
 import type { Profile, ReactionKind } from "@/lib/types";
 
 export type ActionResult = { error?: string; success?: string } | null;
@@ -44,6 +49,24 @@ function message(error: unknown, fallback: string) {
   return fallback;
 }
 
+async function removeUserImages(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+) {
+  const { data, error } = await supabase.storage
+    .from(IMAGE_BUCKET)
+    .list(userId, { limit: 1000 });
+  if (error) {
+    console.error("Failed to list user images", { message: error.message });
+    return;
+  }
+
+  const paths = (data ?? [])
+    .filter((file) => Boolean(file.id && file.name))
+    .map((file) => `${userId}/${file.name}`);
+  await removeStoredImages(supabase, paths);
+}
+
 export async function createPost(
   _prev: ActionResult,
   formData: FormData,
@@ -58,7 +81,9 @@ export async function createPost(
     spaceSlug = String(formData.get("space_slug") ?? "");
     const title = String(formData.get("title") ?? "").trim();
     const body = String(formData.get("body") ?? "").trim();
+    const imagePaths = parseImagePaths(formData.get("image_paths"), user.id);
 
+    if (!imagePaths) return { error: a.genericError };
     if (!spaceId) return { error: a.chooseSpace };
     if (body.length < 2) return { error: a.postTooShort };
     if (body.length > 5000) return { error: a.postTooLong };
@@ -71,6 +96,7 @@ export async function createPost(
         author_id: user.id,
         title: title || null,
         body,
+        image_paths: imagePaths,
       })
       .select("id")
       .single();
@@ -108,7 +134,7 @@ export async function deletePost(
 
     const { data: post } = await supabase
       .from("posts")
-      .select("id, space:spaces(slug)")
+      .select("id, image_paths, space:spaces(slug)")
       .eq("id", postId)
       .eq("author_id", user.id)
       .maybeSingle();
@@ -125,7 +151,12 @@ export async function deletePost(
       return { error: a.postDeleteFailed };
     }
 
-    const space = (post as unknown as { space?: { slug?: string } | null }).space;
+    const postRow = post as unknown as {
+      image_paths?: string[] | null;
+      space?: { slug?: string } | null;
+    };
+    await removeStoredImages(supabase, postRow.image_paths);
+    const space = postRow.space;
     if (redirectTo.startsWith("/posts/")) {
       redirectTo = space?.slug ? `/spaces/${space.slug}` : "/home";
     }
@@ -152,7 +183,9 @@ export async function addComment(
     const { supabase, user } = await requireActingMember();
     const postId = String(formData.get("post_id") ?? "");
     const body = String(formData.get("body") ?? "").trim();
+    const imagePaths = parseImagePaths(formData.get("image_paths"), user.id);
 
+    if (!imagePaths) return { error: a.genericError };
     if (!postId) return { error: a.discussionNotFound };
     if (body.length < 1) return { error: a.replyEmpty };
     if (body.length > 2000) return { error: a.replyTooLong };
@@ -161,6 +194,7 @@ export async function addComment(
       post_id: postId,
       author_id: user.id,
       body,
+      image_paths: imagePaths,
     });
 
     if (error) return { error: a.replySaveFailed };
@@ -367,13 +401,26 @@ export async function deleteAccount(): Promise<ActionResult> {
 
     if (!user) return { error: a.signInRequired };
 
+    try {
+      await removeUserImages(supabase, user.id);
+    } catch (cleanupError) {
+      console.error("Failed to clean up account images", cleanupError);
+    }
+
     const { error } = await supabase.rpc("delete_own_account");
 
     if (error) {
+      console.error("delete_own_account RPC failed", {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      });
       return { error: a.accountDeleteFailed };
     }
   } catch (error) {
-    return { error: message(error, a.genericError) };
+    console.error("deleteAccount failed", error);
+    return { error: a.genericError };
   }
 
   await supabase.auth.signOut({ scope: "local" });

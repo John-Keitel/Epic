@@ -10,6 +10,18 @@ const ja: Dictionary = {
     label: "言語を変更",
     menuLabel: "言語を選択",
   },
+  images: {
+    add: "写真を追加",
+    hint: "最大4枚、各5 MBまで",
+    remove: "写真{index}を削除",
+    attachedAlt: "添付写真{index}",
+    errors: {
+      tooMany: "写真は最大4枚まで添付できます。",
+      tooLarge: "各写真は5 MB以下にしてください。",
+      type: "JPG、PNG、WebP、GIF画像を選んでください。",
+      uploadFailed: "写真をアップロードできませんでした。もう一度お試しください。",
+    },
+  },
   common: {
     posts: { one: "件の投稿", other: "件の投稿" },
     members: { one: "人のメンバー", other: "人のメンバー" },

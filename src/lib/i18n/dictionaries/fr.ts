@@ -10,6 +10,18 @@ const fr: Dictionary = {
     label: "Changer de langue",
     menuLabel: "Choisir une langue",
   },
+  images: {
+    add: "Ajouter des photos",
+    hint: "Jusqu'à 4 photos, 5 Mo chacune",
+    remove: "Retirer la photo {index}",
+    attachedAlt: "Photo jointe {index}",
+    errors: {
+      tooMany: "Tu peux joindre jusqu'à 4 photos.",
+      tooLarge: "Chaque photo doit faire 5 Mo maximum.",
+      type: "Choisis des images JPG, PNG, WebP ou GIF.",
+      uploadFailed: "Impossible d'envoyer cette photo. Réessaie.",
+    },
+  },
   common: {
     posts: { one: "publication", other: "publications" },
     members: { one: "membre", other: "membres" },

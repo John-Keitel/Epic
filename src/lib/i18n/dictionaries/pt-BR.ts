@@ -10,6 +10,18 @@ const ptBR: Dictionary = {
     label: "Alterar idioma",
     menuLabel: "Escolha um idioma",
   },
+  images: {
+    add: "Adicionar fotos",
+    hint: "Até 4 fotos, 5 MB cada",
+    remove: "Remover foto {index}",
+    attachedAlt: "Foto anexada {index}",
+    errors: {
+      tooMany: "Você pode anexar até 4 fotos.",
+      tooLarge: "Cada foto deve ter no máximo 5 MB.",
+      type: "Escolha imagens JPG, PNG, WebP ou GIF.",
+      uploadFailed: "Não conseguimos enviar essa foto. Tente novamente.",
+    },
+  },
   common: {
     posts: { one: "publicação", other: "publicações" },
     members: { one: "membro", other: "membros" },
