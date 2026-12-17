@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { SignOutButton } from "@/components/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
 
 export async function SiteHeader() {
@@ -34,14 +35,9 @@ export async function SiteHeader() {
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
             <>
-              <Link
-                href="/home"
-                className="text-sm font-bold text-ink hover:text-coral"
-              >
-                Community
-              </Link>
+              <SignOutButton />
               <Link href="/home" className="btn btn-primary text-sm">
-                Open community
+                Explore
               </Link>
             </>
           ) : (

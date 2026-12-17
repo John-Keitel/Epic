@@ -18,6 +18,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={signOut}
+      aria-label="Sign out"
       className="btn btn-ghost btn-sm text-ink-soft hover:text-coral"
     >
       <LogOut className="h-4 w-4" aria-hidden />
