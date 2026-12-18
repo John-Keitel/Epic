@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { DeleteAccountButton } from "@/components/delete-account-button";
 import { ProfileForm } from "@/components/profile-form";
-import { SignOutButton } from "@/components/sign-out-button";
 import { unblockMember } from "@/lib/actions";
 import { requireViewer } from "@/lib/auth";
 import { getDictionary } from "@/lib/i18n/server";
@@ -92,9 +91,6 @@ export default async function SettingsPage() {
           <div className="mt-3">
             <DeleteAccountButton email={user.email ?? t.thisAccount} />
           </div>
-        </div>
-        <div className="mt-4 border-t border-line/70 pt-4">
-          <SignOutButton />
         </div>
       </section>
     </div>
