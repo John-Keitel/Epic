@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   CalendarDays,
-  Coffee,
   Home,
   Settings,
   Shield,
@@ -112,15 +111,6 @@ export function AppNav({
         ))}
       </nav>
 
-      <div className="hidden md:block">
-        <Link
-          href={`/members/${profile.handle}`}
-          className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-ink-soft hover:bg-cream-deep"
-        >
-          <Coffee className="h-4 w-4" aria-hidden />
-          @{profile.handle}
-        </Link>
-      </div>
     </>
   );
 }
