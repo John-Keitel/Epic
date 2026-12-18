@@ -3,6 +3,7 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DeleteGatheringButton } from "@/components/delete-gathering-button";
 import { GatheringComposer } from "@/components/gathering-composer";
+import { GatheringDateTime } from "@/components/gathering-datetime";
 import { requireViewer } from "@/lib/auth";
 import { fill } from "@/lib/i18n/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -56,7 +57,10 @@ export default async function GatheringsPage() {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/10 px-2.5 py-1 text-xs font-bold text-teal">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-              {gatheringDateTime(gathering.starts_at, locale)}
+              <GatheringDateTime
+                startsAt={gathering.starts_at}
+                fallback={gatheringDateTime(gathering.starts_at, locale)}
+              />
             </span>
             <h3 className="mt-2 font-display text-xl font-bold leading-snug text-ink">
               {gathering.title}

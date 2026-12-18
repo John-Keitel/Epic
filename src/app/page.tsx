@@ -18,6 +18,7 @@ import { getViewer } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { fill } from "@/lib/i18n/format";
 import { gatheringDateTime } from "@/lib/format";
+import { GatheringDateTime } from "@/components/gathering-datetime";
 
 const SPACES = [
   {
@@ -253,7 +254,10 @@ export default async function LandingPage() {
                     <div className="min-w-0">
                       <p className="font-bold text-ink">{gathering.title}</p>
                       <p className="text-sm text-ink-soft">
-                        {gatheringDateTime(gathering.starts_at, locale)}
+                        <GatheringDateTime
+                          startsAt={gathering.starts_at}
+                          fallback={gatheringDateTime(gathering.starts_at, locale)}
+                        />
                         {gathering.location ? ` · ${gathering.location}` : ""}
                       </p>
                     </div>
